@@ -37,9 +37,7 @@ final class PublicHolidayEditTest extends DatabaseTestCase
             ->setHolidayGroup($this->group)
             ->setDate(new \DateTimeImmutable('2030-05-01'))
             ->setName('Old name');
-        $this->entityManager->persist($this->group);
-        $this->entityManager->persist($this->holiday);
-        $this->entityManager->flush();
+        $this->store($this->group, $this->holiday);
     }
 
     public function testEditHoliday(): void
@@ -88,6 +86,65 @@ final class PublicHolidayEditTest extends DatabaseTestCase
         }
     }
 
+    /** @return iterable<string, array{string, string, string}> form, field, value the column cannot take */
+    public static function invalidValues(): iterable
+    {
+        yield 'holiday without name' => ['public_holiday', 'name', ''];
+        yield 'holiday name of spaces' => ['public_holiday', 'name', '   '];
+        yield 'holiday name too long' => ['public_holiday', 'name', str_repeat('n', 256)];
+        yield 'holiday without date' => ['public_holiday', 'date', ''];
+        yield 'group without name' => ['public_holiday_group', 'name', ''];
+        yield 'group name too long' => ['public_holiday_group', 'name', str_repeat('n', 101)];
+        yield 'country too long' => ['public_holiday_group', 'country', str_repeat('c', 65)];
+        yield 'region too long' => ['public_holiday_group', 'region', str_repeat('r', 65)];
+    }
+
+    /** @dataProvider invalidValues */
+    public function testCreateRejects(string $form, string $field, string $value): void
+    {
+        $url = $form === 'public_holiday'
+            ? self::BASE . '/group/' . $this->group->getId() . '/holiday/create?year=2030'
+            : self::BASE . '/group/create';
+
+        $this->assertRejected($url, $form, $field, $value);
+    }
+
+    /** @dataProvider invalidValues */
+    public function testEditRejects(string $form, string $field, string $value): void
+    {
+        $url = $form === 'public_holiday'
+            ? self::BASE . '/holiday/' . $this->holiday->getId() . '/edit'
+            : self::BASE . '/group/' . $this->group->getId() . '/edit';
+
+        $this->assertRejected($url, $form, $field, $value);
+    }
+
+    /** The dialog comes back with the error at $field, and nothing is stored. */
+    private function assertRejected(string $url, string $form, string $field, string $value): void
+    {
+        $this->login('ROLE_SUPER_ADMIN');
+        $valid = $form === 'public_holiday' ? ['date' => '1/2/2031', 'name' => 'Valid'] : ['name' => 'Valid'];
+        $before = $this->storedRows();
+
+        $response = $this->submit($url, $form, [$field => $value] + $valid);
+
+        self::assertSame(Response::HTTP_OK, $response->getStatusCode());
+        $input = sprintf('/<input[^>]*name="%s\[%s\]"[^>]*is-invalid/', $form, $field);
+        self::assertMatchesRegularExpression($input, (string) $response->getContent());
+        self::assertSame($before, $this->storedRows());
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function storedRows(): array
+    {
+        $connection = $this->entityManager->getConnection();
+
+        return array_merge(
+            $connection->fetchAllAssociative('SELECT * FROM kimai2_ext_holiday_ph_group ORDER BY id'),
+            $connection->fetchAllAssociative('SELECT * FROM kimai2_ext_holiday_public ORDER BY id'),
+        );
+    }
+
     private function login(string $role): void
     {
         $user = $this->createUser('holiday_editor');
@@ -96,9 +153,7 @@ final class PublicHolidayEditTest extends DatabaseTestCase
         $wizards = new UserPreference('__wizards__', 'intro,profile');
         $user->addPreference($wizards);
         // Kimai's users are tracked explicitly: without persist() the role is not stored
-        $this->entityManager->persist($user);
-        $this->entityManager->persist($wizards);
-        $this->entityManager->flush();
+        $this->store($user, $wizards);
 
         $this->session = new Session(new MockArraySessionStorage(self::SESSION_NAME));
         $this->session->set('_security_' . self::FIREWALL, serialize(new UsernamePasswordToken($user, self::FIREWALL, $user->getRoles())));

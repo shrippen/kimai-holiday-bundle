@@ -174,7 +174,7 @@
         <source>holiday.public_holiday.create_group</source>
         <target>Gruppe erstellen</target>
       </trans-unit>
-      <trans-unit id="h176" resname="holiday.public_holiday.edit_group">
+      <trans-unit id="h178" resname="holiday.public_holiday.edit_group">
         <source>holiday.public_holiday.edit_group</source>
         <target>Gruppe bearbeiten</target>
       </trans-unit>
@@ -214,7 +214,7 @@
         <source>holiday.public_holiday.create</source>
         <target>Feiertag hinzufügen</target>
       </trans-unit>
-      <trans-unit id="h175" resname="holiday.public_holiday.edit">
+      <trans-unit id="h177" resname="holiday.public_holiday.edit">
         <source>holiday.public_holiday.edit</source>
         <target>Feiertag bearbeiten</target>
       </trans-unit>

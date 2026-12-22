@@ -691,6 +691,26 @@ Action: requested</target>
         <source>holiday.pdf_month</source>
         <target>Month PDF %month%</target>
       </trans-unit>
+      <trans-unit id="h180" resname="holiday.month_lock.lock">
+        <source>holiday.month_lock.lock</source>
+        <target>Lock absences</target>
+      </trans-unit>
+      <trans-unit id="h181" resname="holiday.month_lock.unlock">
+        <source>holiday.month_lock.unlock</source>
+        <target>Unlock absences</target>
+      </trans-unit>
+      <trans-unit id="h182" resname="holiday.month_lock.locked">
+        <source>holiday.month_lock.locked</source>
+        <target>Absences locked</target>
+      </trans-unit>
+      <trans-unit id="h183" resname="holiday.month_lock.lock_message">
+        <source>holiday.month_lock.lock_message</source>
+        <target>Locks this and all earlier months of the year: absences in them can no longer be created, changed, approved, rejected or deleted. Timesheets and manual bookings stay editable; unlike Kimai's month approval, the lock does not freeze target and actual hours.</target>
+      </trans-unit>
+      <trans-unit id="h184" resname="holiday.month_lock.unlock_message">
+        <source>holiday.month_lock.unlock_message</source>
+        <target>Unlocks this and all later months of the year: absences in them can be changed again. Months approved in Kimai stay locked.</target>
+      </trans-unit>
       <trans-unit id="h172" resname="holiday.absence.undo.expired">
         <source>holiday.absence.undo.expired</source>
         <target>Undo is no longer possible: it only works for 15 minutes, in the same session and for your own action.</target>

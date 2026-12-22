@@ -20,7 +20,7 @@ Legende: ✅ = live reproduziert, 📖 = aus Code-Review
 - [x] 📖 Feiertage in Abwesenheiten überspringen (AbsenceWorkdayHelper::isAbsenceApplicableDay)
 - [x] ✅ Urlaubsanspruch anteilig bei unterjährigem Ein-/Austritt (UserWorkContract.php:49) — 1/12 je vollem Monat, auf halbe Tage aufgerundet
 - [x] ✅ Routen `{year}`/`{month}` mit \d+, Monat 1–12 prüfen
-- [x] 📖 Monatssperre wirksam machen bzw. Kimai-Lock in assertRangeNotLocked prüfen — Kimai-Freigabe (WorkingTimeService::isApproved) wird jetzt geprüft; die Plugin-eigene Sperr-UI (working_times.html.twig) wird weiterhin nirgends gerendert, Sperren nur per POST möglich
+- [x] 📖 Monatssperre wirksam machen bzw. Kimai-Lock in assertRangeNotLocked prüfen — Kimai-Freigabe (WorkingTimeService::isApproved) wird jetzt geprüft; die Plugin-eigene Sperre wird im Zeilenmenü der Arbeitszeiten-Seite gesetzt und gelöst
 - [x] 📖 Datumsvergleiche per format('Y-m-d') (Absence::coversDate)
 - [x] 📖 Workday-Restriktion als Validierungsfehler statt InvalidArgumentException (TimesheetValidationSubscriber.php:64) — jetzt `Validator/TimesheetWorkday` (TimesheetConstraint)
 - [x] 📖 Kleinkram: halbe Krankheitstage (WorkingTimeCalculator.php:262), CalendarFeed über Jahreswechsel, CSV-Formel-Injection, ICS fold() UTF-8-sicher, SSRF-Schutz beim ICS-Import (interne Adressen)

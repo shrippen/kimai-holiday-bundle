@@ -1,0 +1,12 @@
+{% extends kimai_context.modalRequest ? 'form.html.twig' : 'base.html.twig' %}
+
+{% block main %}
+    {% set formTemplate = kimai_context.modalRequest ? 'default/_form_modal.html.twig' : 'default/_form.html.twig' %}
+    {% embed formTemplate with {title: title|trans, form: form, back: back, reset: false, submit_button: title} %}
+        {% block form_body %}
+            <p><strong>{{ target_user.displayName }} · {{ month|month_name(true) }}</strong></p>
+            <p>{{ message|trans }}</p>
+            {{ form_widget(form) }}
+        {% endblock %}
+    {% endembed %}
+{% endblock %}

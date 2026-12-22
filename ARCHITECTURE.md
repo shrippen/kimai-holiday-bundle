@@ -30,6 +30,7 @@ exports.
 | `API/`, `Ics/` | The REST API (`/api/holiday/…`); the calendar feed that needs no login, only the token. |
 | `Command/` | Console commands: install, fetch public holidays. |
 | `Form/`, `Validator/` | Symfony forms, the extension of Kimai's contract form; the rule "timesheets on workdays only". |
+| `Twig/` | Functions for templates that override Kimai's pages and therefore get no data from a plugin controller. |
 | `EventSubscriber/` | Hooks into Kimai: menu, permissions, settings, page actions (`Actions/`), calendar sources, absences and public holidays in Kimai's working time view. |
 | `Resources/views/`, `Resources/translations/` | Templates per page; all texts, German and English, same keys. `_kit/` and `kpu.*.xlf` are the vendored Kimai plugin kit, never edited here. |
 | `HolidayBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai; the permissions per role (`HolidayExtension.php`). |
@@ -39,7 +40,7 @@ exports.
 ## Layers
 
 ```
- entry points   Controller   API   Ics   Command   EventSubscriber   Form   Validator
+ entry points   Controller   API   Ics   Command   EventSubscriber   Form   Validator   Twig
                      │  ask for a use case or a number, show the answer
                      ▼
  work           Service ─────────► Kimai's services      calendar feeds
@@ -105,8 +106,6 @@ exports.
   `AbsenceTimesheetService` (not in `AUDIT.md`).
 - One setting has no effect and some functions nothing calls
   (`AUDIT.md`, finding 5).
-- The plugin's own month lock (table, service, two addresses) has no page; Kimai's
-  approval lock is the one in use (`AUDIT.md`, finding 6).
 - Creating and changing an absence repeat the same steps (`AUDIT.md`, finding 7).
 - Two names state the wrong format: the "Excel" export writes CSV, the "PDF" export
   HTML (`AUDIT.md`, finding 8).

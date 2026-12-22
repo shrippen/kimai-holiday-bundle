@@ -108,6 +108,16 @@ is shown after the import.
 **Employment contract → Working times**, absence menu (umbrella icon) next to the user picker → **Manual booking**, adds working time or vacation days to a user's balance. Bookings
 cannot be edited; book the opposite amount to correct a mistake. The same menu opens the month PDFs.
 
+### Month lock
+
+**Employment contract → Working times**, row menu (**…**) of a month → **Lock absences** / **Unlock absences**.
+Absences of a locked month cannot be created, changed, approved, rejected or deleted, by anyone. Timesheets and manual
+bookings stay editable. Locking a month also locks the earlier months of that year; unlocking also unlocks the later
+ones. Locked months show an umbrella with a lock next to their name.
+
+This is not Kimai's month approval (lock icon in the first column), which freezes target and actual hours and blocks
+absences up to the approved date. The plugin lock neither sets nor removes it.
+
 ## User interface
 
 The plugin pages follow the shared UI guidelines and kit for Kimai plugins
@@ -125,7 +135,7 @@ Translation keys of this plugin all start with `holiday.`.
 | `hours_own_profile` / `hours_other_profile` | Working times screen |
 | `contract_other_profile` | Edit other users’ contracts |
 | `view_booking_contract` / `create_booking_contract` | PDF / manual bookings |
-| `approve_times_contract` / `unlock_times_contract` | Month lock / unlock |
+| `approve_times_contract` / `unlock_times_contract` | Lock / unlock the absences of a month |
 | `workdays_override_timesheet` | Bypass workday timesheet restriction |
 | `absence`, `edit_*_absence`, `delete_*_absence` | Absence UI |
 | `view_team_absence` / `view_other_absence` | Team / other users in reports |

@@ -149,7 +149,7 @@
                             <td class="text-nowrap w-min">
                                 {{ month.month|month_name }}
                                 {% if absenceLocks[month.month.format('n')] %}
-                                    <span class="ms-1" data-toggle="tooltip" title="{{ 'holiday.month_lock.locked'|trans }}" aria-label="{{ 'holiday.month_lock.locked'|trans }}">
+                                    <span class="ms-1" role="img" data-toggle="tooltip" title="{{ 'holiday.month_lock.locked'|trans }}" aria-label="{{ 'holiday.month_lock.locked'|trans }}">
                                         <i class="{{ 'holiday'|icon }}"></i>
                                         <i class="{{ 'locked'|icon }} fa-xs"></i>
                                     </span>

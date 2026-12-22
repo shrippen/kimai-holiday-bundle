@@ -301,7 +301,8 @@ Type: %type%
 From: %start%
 To: %end%
 Comment: %comment%
-Action: requested</target>
+Action: requested
+View absence: %url%</target>
       </trans-unit>
       <trans-unit id="h074" resname="holiday.mail.approved.subject">
         <source>holiday.mail.approved.subject</source>
@@ -309,7 +310,8 @@ Action: requested</target>
       </trans-unit>
       <trans-unit id="h075" resname="holiday.mail.approved.body">
         <source>holiday.mail.approved.body</source>
-        <target>Your %type% absence from %start% to %end% was approved.</target>
+        <target>Your %type% absence from %start% to %end% was approved.
+View absence: %url%</target>
       </trans-unit>
       <trans-unit id="h076" resname="holiday.mail.rejected.subject">
         <source>holiday.mail.rejected.subject</source>
@@ -317,7 +319,8 @@ Action: requested</target>
       </trans-unit>
       <trans-unit id="h077" resname="holiday.mail.rejected.body">
         <source>holiday.mail.rejected.body</source>
-        <target>Your %type% absence from %start% to %end% was rejected.</target>
+        <target>Your %type% absence from %start% to %end% was rejected.
+View absence: %url%</target>
       </trans-unit>
       <trans-unit id="h078" resname="holiday.public_holiday.country_help">
         <source>holiday.public_holiday.country_help</source>

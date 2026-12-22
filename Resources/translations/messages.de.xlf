@@ -301,7 +301,8 @@ Typ: %type%
 Von: %start%
 Bis: %end%
 Kommentar: %comment%
-Aktion: beantragt</target>
+Aktion: beantragt
+Zur Abwesenheit: %url%</target>
       </trans-unit>
       <trans-unit id="h074" resname="holiday.mail.approved.subject">
         <source>holiday.mail.approved.subject</source>
@@ -309,7 +310,8 @@ Aktion: beantragt</target>
       </trans-unit>
       <trans-unit id="h075" resname="holiday.mail.approved.body">
         <source>holiday.mail.approved.body</source>
-        <target>Ihre Abwesenheit (%type%) vom %start% bis %end% wurde genehmigt.</target>
+        <target>Ihre Abwesenheit (%type%) vom %start% bis %end% wurde genehmigt.
+Zur Abwesenheit: %url%</target>
       </trans-unit>
       <trans-unit id="h076" resname="holiday.mail.rejected.subject">
         <source>holiday.mail.rejected.subject</source>
@@ -317,7 +319,8 @@ Aktion: beantragt</target>
       </trans-unit>
       <trans-unit id="h077" resname="holiday.mail.rejected.body">
         <source>holiday.mail.rejected.body</source>
-        <target>Ihre Abwesenheit (%type%) vom %start% bis %end% wurde abgelehnt.</target>
+        <target>Ihre Abwesenheit (%type%) vom %start% bis %end% wurde abgelehnt.
+Zur Abwesenheit: %url%</target>
       </trans-unit>
       <trans-unit id="h078" resname="holiday.public_holiday.country_help">
         <source>holiday.public_holiday.country_help</source>

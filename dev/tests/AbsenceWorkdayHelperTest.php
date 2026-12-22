@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace KimaiPlugin\HolidayBundle\Tests;
 
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
-use PHPUnit\Framework\TestCase;
 
 /**
  * How many days an absence counts.
  */
-final class AbsenceWorkdayHelperTest extends TestCase
+final class AbsenceWorkdayHelperTest extends CalculationTestCase
 {
-    use CalculationFixture;
-
     public function testWeekendDoesNotCount(): void
     {
         // Friday to Monday

@@ -5,15 +5,12 @@ declare(strict_types=1);
 namespace KimaiPlugin\HolidayBundle\Tests;
 
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 
 /**
  * Target hours of a day and the vacation entitlement of a year from the contract.
  */
-final class UserWorkContractTest extends TestCase
+final class UserWorkContractTest extends CalculationTestCase
 {
-    use CalculationFixture;
-
     public function testNoTargetOutsideTheContract(): void
     {
         $user = $this->user();

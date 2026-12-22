@@ -23,6 +23,7 @@ use KimaiPlugin\HolidayBundle\Service\AbsenceWorkdayHelper;
 use KimaiPlugin\HolidayBundle\Service\HolidayConfiguration;
 use KimaiPlugin\HolidayBundle\Service\UserWorkContract;
 use KimaiPlugin\HolidayBundle\Service\WorkingTimeCalculator;
+use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
@@ -30,28 +31,25 @@ use Psr\Log\NullLogger;
  *
  * Days used in the tests (2026): Mon 2 March … Fri 6 March, Sat 7, Sun 8, Mon 9.
  */
-trait CalculationFixture
+abstract class CalculationTestCase extends TestCase
 {
-    private const HOUR = 3600;
+    use WorkContract;
+
+    protected const HOUR = 3600;
     private const GROUP_ID = 7;
 
-    private function user(): User
+    protected function user(): User
     {
         $user = new User();
         $user->setUserIdentifier('anna');
-        $user->setWorkContractMode(WorkingTimeModeDay::ID);
-        $user->setWorkHoursMonday(8 * self::HOUR);
-        $user->setWorkHoursTuesday(8 * self::HOUR);
-        $user->setWorkHoursWednesday(8 * self::HOUR);
-        $user->setWorkHoursThursday(8 * self::HOUR);
-        $user->setWorkHoursFriday(8 * self::HOUR);
+        $this->setWorkdays($user);
         $user->setPublicHolidayGroup((string) self::GROUP_ID);
 
         return $user;
     }
 
     /** An absence as the database returns it, e.g. absence($user, AbsenceType::VACATION, '2026-03-02', '2026-03-06'). */
-    private function absence(User $user, AbsenceType $type, string $start, ?string $end = null, int $id = 1): Absence
+    protected function absence(User $user, AbsenceType $type, string $start, ?string $end = null, int $id = 1): Absence
     {
         $absence = new Absence();
         $absence->setUser($user);
@@ -63,17 +61,17 @@ trait CalculationFixture
         return $absence;
     }
 
-    private function fullHoliday(string $date): PublicHoliday
+    protected function fullHoliday(string $date): PublicHoliday
     {
         return (new PublicHoliday())->setDate(new \DateTimeImmutable($date))->setName('Holiday');
     }
 
-    private function halfHoliday(string $date): PublicHoliday
+    protected function halfHoliday(string $date): PublicHoliday
     {
         return $this->fullHoliday($date)->setHalfDay(true);
     }
 
-    private function contract(): UserWorkContract
+    protected function contract(): UserWorkContract
     {
         $group = new PublicHolidayGroup();
         (new \ReflectionProperty(PublicHolidayGroup::class, 'id'))->setValue($group, self::GROUP_ID);
@@ -96,7 +94,7 @@ trait CalculationFixture
     }
 
     /** @param list<PublicHoliday> $holidays */
-    private function workdays(array $holidays = []): AbsenceWorkdayHelper
+    protected function workdays(array $holidays = []): AbsenceWorkdayHelper
     {
         return new AbsenceWorkdayHelper($this->contract(), $this->holidayRepository($holidays));
     }
@@ -112,7 +110,7 @@ trait CalculationFixture
     }
 
     /** @param list<PublicHoliday> $holidays */
-    private function calculator(CalculationMode $mode, array $holidays = []): WorkingTimeCalculator
+    protected function calculator(CalculationMode $mode, array $holidays = []): WorkingTimeCalculator
     {
         return new WorkingTimeCalculator(
             $this->contract(),

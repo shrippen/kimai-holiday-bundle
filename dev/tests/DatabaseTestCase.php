@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace KimaiPlugin\HolidayBundle\Tests;
 
+use App\Entity\Activity;
+use App\Entity\Customer;
+use App\Entity\Project;
+use App\Entity\Timesheet;
 use App\Entity\User;
-use App\WorkingTime\Mode\WorkingTimeModeDay;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\TestCase;
 
@@ -14,6 +17,8 @@ use PHPUnit\Framework\TestCase;
  */
 abstract class DatabaseTestCase extends TestCase
 {
+    use WorkContract;
+
     protected TestKernel $kernel;
     protected EntityManagerInterface $entityManager;
 
@@ -48,20 +53,49 @@ abstract class DatabaseTestCase extends TestCase
     /** A stored user with 8 hours from Monday to Friday. */
     protected function createUser(string $name): User
     {
-        $hours = 8 * 3600;
         $user = new User();
         $user->setUserIdentifier($name);
         $user->setEmail($name . '@example.test');
         $user->setPassword('unused');
-        $user->setWorkContractMode(WorkingTimeModeDay::ID);
-        $user->setWorkHoursMonday($hours);
-        $user->setWorkHoursTuesday($hours);
-        $user->setWorkHoursWednesday($hours);
-        $user->setWorkHoursThursday($hours);
-        $user->setWorkHoursFriday($hours);
-        $this->entityManager->persist($user);
-        $this->entityManager->flush();
+        $this->setWorkdays($user);
+        $this->store($user);
 
         return $user;
+    }
+
+    /** @return array{Project, Activity} */
+    protected function createProject(): array
+    {
+        $customer = new Customer('Studio');
+        $customer->setCountry('DE');
+        $customer->setTimezone('Europe/Berlin');
+        $project = (new Project())->setName('Internal');
+        $project->setCustomer($customer);
+        $activity = (new Activity())->setName('Work');
+        $this->store($customer, $project, $activity);
+
+        return [$project, $activity];
+    }
+
+    /**
+     * An unsaved entry from 8:00, e.g. timesheet($user, $this->createProject(), '2026-03-02', 3).
+     *
+     * @param array{Project, Activity} $project
+     */
+    protected function timesheet(User $user, array $project, string $day, float $hours): Timesheet
+    {
+        $begin = new \DateTime($day . ' 08:00');
+        $seconds = (int) ($hours * 3600);
+        $timesheet = (new Timesheet())->setUser($user)->setProject($project[0])->setActivity($project[1])->setBegin($begin);
+        $timesheet->setEnd((clone $begin)->modify(sprintf('+%d seconds', $seconds)));
+        $timesheet->setDuration($seconds);
+
+        return $timesheet;
+    }
+
+    protected function store(object ...$entities): void
+    {
+        array_map($this->entityManager->persist(...), $entities);
+        $this->entityManager->flush();
     }
 }

@@ -8,15 +8,12 @@ use KimaiPlugin\HolidayBundle\Entity\PublicHoliday;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use KimaiPlugin\HolidayBundle\Enum\CalculationMode;
 use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
 
 /**
  * What an absence or a public holiday does to target and actual hours of one day (8 hours target).
  */
-final class DayCreditTest extends TestCase
+final class DayCreditTest extends CalculationTestCase
 {
-    use CalculationFixture;
-
     private const MONDAY = '2026-03-02';
     private const SATURDAY = '2026-03-07';
 

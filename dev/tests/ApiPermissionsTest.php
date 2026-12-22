@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace KimaiPlugin\HolidayBundle\Tests;
 
 use App\Entity\User;
+use App\Entity\UserPreference;
+use KimaiPlugin\HolidayBundle\Controller\AbsenceController;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceStatus;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Session\Session;
+use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Who may do what through the API: the status per role, on own absences, on those of a user in the led
@@ -118,6 +123,36 @@ final class ApiPermissionsTest extends ApiTestCase
             'reject' => $case['approve'],
         ];
         self::assertSame($expected, $actual);
+    }
+
+    /**
+     * The old addresses for one absence ask for "absence" like the bulk actions and the API.
+     *
+     * @testWith [null, "approved", "rejected"]
+     *           ["absence", "requested", "requested"]
+     */
+    public function testPagesWantAbsence(?string $revoke, string $approved, string $rejected): void
+    {
+        $users = $this->createActors(array_filter(['grant' => 'approve_other_absence', 'revoke' => $revoke]));
+        // Otherwise Kimai sends a new user to its wizards
+        $wizards = new UserPreference('__wizards__', 'intro,profile');
+        $users['self']->addPreference($wizards);
+        $this->store($users['self'], $wizards);
+
+        $session = new Session(new MockArraySessionStorage('KIMAI_SESSION'));
+        $session->set('_security_secured_area', serialize(new UsernamePasswordToken($users['self'], 'secured_area', $users['self']->getRoles())));
+        $session->set('_csrf/' . AbsenceController::CSRF_ACTION, 'token');
+
+        foreach (['approve' => $approved, 'reject' => $rejected] as $action => $expected) {
+            $id = $this->createRequested($users['member'], self::YEAR . '-07-0' . \strlen($action));
+            $request = Request::create('/en/holiday/absence/' . $id . '/' . $action, Request::METHOD_POST, ['_token' => 'token']);
+            $request->setSession($session);
+            $request->cookies->set('KIMAI_SESSION', $session->getId());
+            $this->kernel->handle($request);
+
+            $status = $this->entityManager->getConnection()->fetchOne('SELECT status FROM kimai2_ext_holiday_absence WHERE id = ?', [$id]);
+            self::assertSame($expected, $status, $action);
+        }
     }
 
     /** Sickness needs no approval, so it cannot be requested again; everything else can. */

@@ -26,7 +26,7 @@ final class MonthLockTest extends DatabaseTestCase
     private const SESSION_NAME = 'KIMAI_SESSION';
     private const FIREWALL = 'secured_area';
     private const YEAR = 2025;
-    private const INDICATOR = 'aria-label="Absences locked"';
+    private const INDICATOR = 'aria-label="Absences and bookings locked"';
 
     private Session $session;
 

@@ -110,7 +110,7 @@ cannot be edited; book the opposite amount to correct a mistake. The same menu o
 
 ### Month lock
 
-**Employment contract → Working times**, row menu (**…**) of a month → **Lock absences** / **Unlock absences**.
+**Employment contract → Working times**, row menu (**…**) of a month → **Lock absences and bookings** / **Unlock absences and bookings**.
 Absences of a locked month cannot be created, changed, approved, rejected or deleted, by anyone, and
 manual bookings cannot be added there: book corrections in an open month. Timesheets stay editable. Locking a month also locks the earlier months of that year; unlocking also unlocks the later
 ones. Locked months show an umbrella with a lock next to their name.
@@ -135,7 +135,7 @@ Translation keys of this plugin all start with `holiday.`.
 | `hours_own_profile` / `hours_other_profile` | Working times screen |
 | `contract_other_profile` | Edit other users’ contracts |
 | `view_booking_contract` / `create_booking_contract` | PDF / manual bookings |
-| `approve_times_contract` / `unlock_times_contract` | Lock / unlock the absences of a month |
+| `approve_times_contract` / `unlock_times_contract` | Lock / unlock a month for absences and manual bookings |
 | `workdays_override_timesheet` | Bypass workday timesheet restriction |
 | `absence`, `edit_*_absence`, `delete_*_absence` | Absence UI |
 | `view_team_absence` / `view_other_absence` | Team / other users in reports |

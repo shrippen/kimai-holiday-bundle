@@ -693,15 +693,15 @@ Action: requested</target>
       </trans-unit>
       <trans-unit id="h180" resname="holiday.month_lock.lock">
         <source>holiday.month_lock.lock</source>
-        <target>Lock absences</target>
+        <target>Lock absences and bookings</target>
       </trans-unit>
       <trans-unit id="h181" resname="holiday.month_lock.unlock">
         <source>holiday.month_lock.unlock</source>
-        <target>Unlock absences</target>
+        <target>Unlock absences and bookings</target>
       </trans-unit>
       <trans-unit id="h182" resname="holiday.month_lock.locked">
         <source>holiday.month_lock.locked</source>
-        <target>Absences locked</target>
+        <target>Absences and bookings locked</target>
       </trans-unit>
       <trans-unit id="h183" resname="holiday.month_lock.lock_message">
         <source>holiday.month_lock.lock_message</source>
@@ -709,7 +709,7 @@ Action: requested</target>
       </trans-unit>
       <trans-unit id="h184" resname="holiday.month_lock.unlock_message">
         <source>holiday.month_lock.unlock_message</source>
-        <target>Unlocks this and all later months of the year: absences in them can be changed and manual bookings added again. Months approved in Kimai stay locked.</target>
+        <target>Unlocks this and all later months of the year: absences in them can be changed and manual bookings added again. Absences in months approved in Kimai stay locked.</target>
       </trans-unit>
       <trans-unit id="h172" resname="holiday.absence.undo.expired">
         <source>holiday.absence.undo.expired</source>

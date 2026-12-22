@@ -174,6 +174,10 @@
         <source>holiday.public_holiday.create_group</source>
         <target>Gruppe erstellen</target>
       </trans-unit>
+      <trans-unit id="h176" resname="holiday.public_holiday.edit_group">
+        <source>holiday.public_holiday.edit_group</source>
+        <target>Gruppe bearbeiten</target>
+      </trans-unit>
       <trans-unit id="h043" resname="holiday.public_holiday.create_group_first">
         <source>holiday.public_holiday.create_group_first</source>
         <target>Bitte zuerst eine Feiertagsgruppe erstellen.</target>
@@ -209,6 +213,10 @@
       <trans-unit id="h051" resname="holiday.public_holiday.create">
         <source>holiday.public_holiday.create</source>
         <target>Feiertag hinzufügen</target>
+      </trans-unit>
+      <trans-unit id="h175" resname="holiday.public_holiday.edit">
+        <source>holiday.public_holiday.edit</source>
+        <target>Feiertag bearbeiten</target>
       </trans-unit>
       <trans-unit id="h052" resname="holiday.public_holiday.date">
         <source>holiday.public_holiday.date</source>

@@ -56,6 +56,9 @@ php -r '
     $dsn = sprintf("mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4", $url["host"], $url["port"] ?? 3306, ltrim($url["path"], "/"));
     $pdo = new PDO($dsn, urldecode($url["user"]), urldecode($url["pass"] ?? ""), [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $pdo->exec("INSERT INTO kimai2_user_preferences (user_id, name, value) SELECT id, \"__wizards__\", \"intro,profile\" FROM kimai2_users WHERE username = \"admin\"");
+    // Fixed ids for the edit pages: the rolled back tests have already used up the automatic ones
+    $pdo->exec("INSERT INTO kimai2_ext_holiday_ph_group (id, name) VALUES (1, \"CI\")");
+    $pdo->exec("INSERT INTO kimai2_ext_holiday_public (id, holiday_group_id, holiday_date, name) VALUES (1, 1, \"2030-05-01\", \"CI\")");
 '
 # EGPCS: the built-in server otherwise hides environment variables (DATABASE_URL) from Symfony
 php -d memory_limit=-1 -d variables_order=EGPCS -S "127.0.0.1:$PORT" -t "$KIMAI/public" "$KIMAI/public/index.php" > "$LOG" 2>&1 &
@@ -83,6 +86,8 @@ check() {
 check "/en/holiday/absence" 200 "Vacation left"
 check "/en/holiday/absence-calendar" 200 "data-holiday-autosubmit"
 check "/en/holiday/public-holidays" 200 "public-holidays/group/create"
+check "/en/holiday/public-holidays/group/1/edit" 200 'name="public_holiday_group\[name\]"'
+check "/en/holiday/public-holidays/holiday/1/edit" 200 'name="public_holiday\[name\]"'
 check "/en/holiday/working-times" 200
 check "/en/holiday/absence/ics" 200
 

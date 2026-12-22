@@ -21,7 +21,7 @@ Open-source Kimai plugin for working hours, overtime, absences, and public holid
 - Edit absences (resets approval when the type requires it)
 - Vacation balance (taken, requested, sick days, remaining) on the absence page
 - Per-user ICS calendar feed (public holidays + approved absences) for Outlook / Google / Apple
-- Public holiday groups, manual entry, ICS import (curated calendars + custom ICS URL) and sync
+- Public holiday groups, manual entry and editing, ICS import (curated calendars + custom ICS URL) and sync
 - Absences & public holidays on the Kimai calendar
 - Absence calendar team report (year or month, requested vs. approved) + CSV export
 - System settings: calculation modes (compensate vs reduce), comment required, workday timesheet restriction, auto absence timesheets
@@ -101,7 +101,8 @@ requested absences as faded icons; today is framed. Filter by team with the team
 
 **Administration → Public holidays** manages public holiday groups. Select a group on the left, then add single holidays,
 import a calendar (curated ICS feeds or a custom HTTPS URL) or sync a subscribed group. The number of imported holidays
-is shown after the import.
+is shown after the import. Holidays (date, name, half day) and groups can be edited from their row menu. Sync and import
+keep an edited name or half day, but add an imported holiday again on its original date if you moved it.
 
 ### Manual bookings
 

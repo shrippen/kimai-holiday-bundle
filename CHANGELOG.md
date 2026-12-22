@@ -22,7 +22,7 @@ Hours now add up the same everywhere, absences are handled in Kimai's own dialog
 #### Improved
 - All pages follow Kimai's look, with dark mode and small screens; dialogs, tables and messages are Kimai's own.
 - Mails about absences come in the recipient's language and date format, with a link to the absence.
-- Requests of people without a supervisor are mailed to the team leads who may approve them.
+- Requests of people without a supervisor are mailed to the leads of their teams who may approve them.
 - The CSV export is in your language, counts the days and opens in Excel with correct umlauts.
 - Vacation is pro-rated if a contract starts or ends during the year.
 - Kimai's approval of a month now also locks its absences.
@@ -64,7 +64,7 @@ Stunden stimmen jetzt überall überein, Abwesenheiten bearbeitest du in Kimais 
 #### Verbessert
 - Alle Seiten sehen aus wie Kimai, auch dunkel und auf kleinen Bildschirmen; Dialoge, Tabellen und Meldungen sind Kimais eigene.
 - Mails zu Abwesenheiten kommen in Sprache und Datumsformat des Empfängers, mit Link zur Abwesenheit.
-- Anträge von Personen ohne Vorgesetzten gehen per Mail an die Teamleiter, die sie genehmigen dürfen.
+- Anträge von Personen ohne Vorgesetzten gehen per Mail an die Leiter ihrer Teams, die sie genehmigen dürfen.
 - Der CSV-Export ist in deiner Sprache, zählt die Tage und öffnet sich in Excel mit richtigen Umlauten.
 - Urlaub wird anteilig berechnet, wenn ein Vertrag im Lauf des Jahres beginnt oder endet.
 - Kimais Freigabe eines Monats sperrt jetzt auch seine Abwesenheiten.

@@ -33,7 +33,7 @@ versions, the buttons in a real browser, and rights outside absences (working ti
 - Extends **Profil → Arbeitsvertrag** with vacation days, public-holiday group, and contract start/end
 - Extends **Arbeitsvertrag / Arbeitszeiten** (adds **Abwesenheit** — no duplicate sidebar section)
 - Absences and public holidays in the core Arbeitszeiten year view (including known future days)
-- Absences: vacation (half-day), sickness (+ relative), time off in lieu (Freizeitausgleich), other — approval workflow with bulk approve/reject and undo, email notifications in each recipient's language, with a link to the absence page; requests also go to the supervisor or, without one, to the team leads who may approve them
+- Absences: vacation (half-day), sickness (+ relative), time off in lieu (Freizeitausgleich), other — approval workflow with bulk approve/reject and undo, email notifications in each recipient's language, with a link to the absence page; requests also go to the supervisor or, without one, to the leads of the person's teams who may approve them
 - Edit absences (resets approval when the type requires it)
 - Vacation balance (taken, requested, sick days, remaining) on the absence page, with leftover days of the previous year if you want
 - Per-user ICS calendar feed (public holidays + approved absences) for Outlook / Google / Apple
@@ -97,8 +97,8 @@ users you may access). The tiles at the top show vacation taken, vacation reques
 Leftover vacation moves to the next year once **System → Settings → Carry over vacation** names the first year to carry
 over from. Carried days expire at the end of the chosen month (March unless changed) and can be limited to a maximum;
 days taken or booked off by then use carried days first (bookings that add days by then are offset against those that
-deduct). They are worked out from the recorded data and the entitlement in the contract today, so a later change to either also changes them; correct a wrong year with a manual booking. A year without any
-booking, absence or timesheet carries nothing, neither does an overdrawn one. Leftover days booked by hand so far count
+deduct). They are worked out from the recorded data and the entitlement in the contract today, so a later change to either also
+changes them; correct a wrong year with a manual booking. A year without any booking, absence or timesheet carries nothing, neither does an overdrawn one. Leftover days booked by hand so far count
 in addition: balance them first.
 
 - **Create** opens the absence form in a modal. Vacation, time off in lieu and "other" absences start as *Requested*;
@@ -136,6 +136,20 @@ keep an edited name or half day, but add an imported holiday again on its origin
 **Employment contract → Working times**, absence menu (umbrella icon) next to the user picker → **Manual booking**, adds working time or vacation days to a user's balance. Bookings
 cannot be edited; book the opposite amount to correct a mistake. The same menu opens the month PDFs.
 
+A month PDF lists target hours, hours worked and difference of the month and of each day, with the public holiday or
+kind of absence of a day. It is in the language of the page; dates and durations follow your Kimai format.
+
+### Month lock
+
+**Employment contract → Working times**, row menu (**…**) of a month → **Lock absences and bookings** / **Unlock absences and bookings**.
+Absences of a locked month cannot be created, changed, approved, rejected or deleted, by anyone, and
+manual bookings cannot be added there: book corrections in an open month. Timesheets stay editable. Locking a month
+also locks the earlier months of that year; unlocking also unlocks the later ones. Locked months show an umbrella
+with a lock next to their name.
+
+This is not Kimai's month approval (lock icon in the first column), which freezes target and actual hours and blocks
+absences up to the approved date. The plugin lock neither sets nor removes it.
+
 ## Update notice
 
 If there is a newer release, the absence page shows a notice with a link to the release page.
@@ -145,17 +159,6 @@ If there is a newer release, the absence page shows a notice with a link to the 
 - Only in the browser of users with the `plugins` permission.
 - Nothing is downloaded or installed.
 - Switch it off: **System → Settings → Working Hours & Holidays → Check for updates**.
-### Month lock
-
-**Employment contract → Working times**, row menu (**…**) of a month → **Lock absences and bookings** / **Unlock absences and bookings**.
-Absences of a locked month cannot be created, changed, approved, rejected or deleted, by anyone, and
-manual bookings cannot be added there: book corrections in an open month. Timesheets stay editable. Locking a month
-also locks the earlier months of that year; unlocking also unlocks the later ones. Locked months show an umbrella with a lock next to their name.
-
-This is not Kimai's month approval (lock icon in the first column), which freezes target and actual hours and blocks
-absences up to the approved date. The plugin lock neither sets nor removes it.
-A month PDF lists target hours, hours worked and difference of the month and of each day, with the public holiday or
-kind of absence of a day. It is in the language of the page; dates and durations follow your Kimai format.
 
 ## User interface
 

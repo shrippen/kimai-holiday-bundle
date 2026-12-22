@@ -19,7 +19,7 @@ exports.
 | `Entity/` | What is stored: absence, public holiday and its group, manual booking, month lock, calendar token. |
 | `Repository/` | The queries, one class per entity; `WorkedTimeRepository` reads the booked hours from Kimai's timesheets. |
 | `Migrations/` | One version file per schema change; a released one is never edited. |
-| `Service/WorkingTimeCalculator.php`, `AbsenceWorkdayHelper.php`, `UserWorkContract.php` | The calculation: target, actual and balance per day and year, vacation days, what an absence or public holiday credits on a day; which days are workdays; the user's contract data. |
+| `Service/WorkingTimeCalculator.php`, `VacationAccount.php`, `AbsenceWorkdayHelper.php`, `UserWorkContract.php` | The calculation: target, actual and balance per day and year, vacation days with those left from the year before, what an absence or public holiday credits on a day; which days are workdays; the user's contract data. |
 | `Service/AbsenceApprovalService.php`, `AbsenceTimesheetService.php`, `AbsenceNotifier.php`, `MonthLockService.php` | The use cases on absences: create, change, approve, reject, delete; the compensating timesheet entries; mails; locked months. |
 | `Service/AbsencePermissions.php` | Who may see, edit, approve or delete whose absences, and who may reach another user's data. The one place for these rules. |
 | `Service/HolidayImporter.php`, `HolidayIcsCatalog.php`, `IcsHolidayParser.php` | Public holidays from calendar feeds; the only code that fetches from another server. |
@@ -74,7 +74,7 @@ exports.
 
 | Change | Touch |
 |---|---|
-| A rule of how hours or vacation days are counted | The calculation (`Service/WorkingTimeCalculator.php`, `AbsenceWorkdayHelper.php`), a test in `dev/tests/` |
+| A rule of how hours or vacation days are counted | The calculation (`Service/WorkingTimeCalculator.php`, `VacationAccount.php`, `AbsenceWorkdayHelper.php`), a test in `dev/tests/` |
 | A new absence type or status | `Enum/` (a type also says whether it needs approval), the calculation, the calendar feed (`Service/UserIcsCalendarBuilder.php`), the forms and templates, texts; a status also in `Service/AbsenceApprovalService.php` |
 | A rule on who may do what | `Service/AbsencePermissions.php`; a new permission in `DependencyInjection/HolidayExtension.php` and `EventSubscriber/PermissionSectionSubscriber.php` |
 | A step in creating, approving or deleting an absence | `Service/AbsenceApprovalService.php` |

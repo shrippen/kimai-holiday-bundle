@@ -155,12 +155,11 @@ class AbsenceController extends AbstractController
             'can_create' => $canCreate,
             'bulk_enabled' => $canApprove && $hasRequested,
             'kpi' => [
-                'taken' => $this->calculator->calculateVacationDaysUsed($user, $year),
+                'taken' => $yearData['vacationUsed'],
                 'requested' => $requestedVacation,
                 'sick' => $sickDays,
-                'left' => (float) $yearData['vacationBalance'],
-                'entitlement' => (float) $yearData['vacationEntitlement'],
             ],
+            'account' => $yearData,
             'period' => [
                 'prev' => $this->generateUrl('holiday_absence', ['year' => $year - 1, 'user' => $userParam]),
                 'next' => $this->generateUrl('holiday_absence', ['year' => $year + 1, 'user' => $userParam]),

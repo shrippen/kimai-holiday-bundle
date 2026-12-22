@@ -703,6 +703,94 @@ Action: requested</target>
         <source>holiday.absence.undo.skipped</source>
         <target>%count% not reset: changed since or month locked.</target>
       </trans-unit>
+      <trans-unit id="h200" resname="holiday.carry_over_section">
+        <source>holiday.carry_over_section</source>
+        <target>Carry over vacation</target>
+      </trans-unit>
+      <trans-unit id="h201" resname="holiday.carry_over_from_year">
+        <source>holiday.carry_over_from_year</source>
+        <target>Carry over from year</target>
+      </trans-unit>
+      <trans-unit id="h202" resname="holiday.carry_over_from_year_help">
+        <source>holiday.carry_over_from_year_help</source>
+        <target>Vacation left in this and every later year counts on in the next one. Empty: nothing is carried over. A year without a booking, absence or timesheet carries nothing. Balance leftover vacation booked by hand first, or it counts twice.</target>
+      </trans-unit>
+      <trans-unit id="h203" resname="holiday.carry_over_max_days">
+        <source>holiday.carry_over_max_days</source>
+        <target>Maximum days carried over</target>
+      </trans-unit>
+      <trans-unit id="h204" resname="holiday.carry_over_max_days_help">
+        <source>holiday.carry_over_max_days_help</source>
+        <target>Empty: no limit.</target>
+      </trans-unit>
+      <trans-unit id="h205" resname="holiday.carry_over_until_month">
+        <source>holiday.carry_over_until_month</source>
+        <target>Carried days are valid until the end of</target>
+      </trans-unit>
+      <trans-unit id="h206" resname="holiday.carry_over.never">
+        <source>holiday.carry_over.never</source>
+        <target>no limit</target>
+      </trans-unit>
+      <trans-unit id="h207" resname="holiday.carry_over.until">
+        <source>holiday.carry_over.until</source>
+        <target>Includes %days% vacation days left from %year%, to be taken by %date%.</target>
+      </trans-unit>
+      <trans-unit id="h208" resname="holiday.carry_over.expired">
+        <source>holiday.carry_over.expired</source>
+        <target>%days% vacation days left from %year% expired on %date%.</target>
+      </trans-unit>
+      <trans-unit id="h209" resname="holiday.carry_over.kept">
+        <source>holiday.carry_over.kept</source>
+        <target>Includes %days% vacation days left from %year%.</target>
+      </trans-unit>
+      <trans-unit id="h210" resname="holiday.carry_over.month_1">
+        <source>holiday.carry_over.month_1</source>
+        <target>January</target>
+      </trans-unit>
+      <trans-unit id="h211" resname="holiday.carry_over.month_2">
+        <source>holiday.carry_over.month_2</source>
+        <target>February</target>
+      </trans-unit>
+      <trans-unit id="h212" resname="holiday.carry_over.month_3">
+        <source>holiday.carry_over.month_3</source>
+        <target>March</target>
+      </trans-unit>
+      <trans-unit id="h213" resname="holiday.carry_over.month_4">
+        <source>holiday.carry_over.month_4</source>
+        <target>April</target>
+      </trans-unit>
+      <trans-unit id="h214" resname="holiday.carry_over.month_5">
+        <source>holiday.carry_over.month_5</source>
+        <target>May</target>
+      </trans-unit>
+      <trans-unit id="h215" resname="holiday.carry_over.month_6">
+        <source>holiday.carry_over.month_6</source>
+        <target>June</target>
+      </trans-unit>
+      <trans-unit id="h216" resname="holiday.carry_over.month_7">
+        <source>holiday.carry_over.month_7</source>
+        <target>July</target>
+      </trans-unit>
+      <trans-unit id="h217" resname="holiday.carry_over.month_8">
+        <source>holiday.carry_over.month_8</source>
+        <target>August</target>
+      </trans-unit>
+      <trans-unit id="h218" resname="holiday.carry_over.month_9">
+        <source>holiday.carry_over.month_9</source>
+        <target>September</target>
+      </trans-unit>
+      <trans-unit id="h219" resname="holiday.carry_over.month_10">
+        <source>holiday.carry_over.month_10</source>
+        <target>October</target>
+      </trans-unit>
+      <trans-unit id="h220" resname="holiday.carry_over.month_11">
+        <source>holiday.carry_over.month_11</source>
+        <target>November</target>
+      </trans-unit>
+      <trans-unit id="h221" resname="holiday.carry_over.month_12">
+        <source>holiday.carry_over.month_12</source>
+        <target>December</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

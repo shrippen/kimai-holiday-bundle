@@ -22,6 +22,7 @@ use KimaiPlugin\HolidayBundle\Service\AbsenceTimesheetService;
 use KimaiPlugin\HolidayBundle\Service\AbsenceWorkdayHelper;
 use KimaiPlugin\HolidayBundle\Service\HolidayConfiguration;
 use KimaiPlugin\HolidayBundle\Service\UserWorkContract;
+use KimaiPlugin\HolidayBundle\Service\VacationAccount;
 use KimaiPlugin\HolidayBundle\Service\WorkingTimeCalculator;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -121,6 +122,7 @@ abstract class CalculationTestCase extends TestCase
             $this->configuration($mode),
             $this->workdays($holidays),
             $this->createStub(AbsenceTimesheetService::class),
+            $this->createStub(VacationAccount::class),
         );
     }
 }

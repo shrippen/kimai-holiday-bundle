@@ -4,9 +4,8 @@
 exclude	Resources/views/_kit/*
 API/AbsenceApiController.php	AbsenceApiController::create	ccn=17
 Controller/AbsenceCalendarController.php	AbsenceCalendarController::renderCalendar	ccn=24 length=149
-Controller/AbsenceController.php	AbsenceController::index	ccn=18 length=105
+Controller/AbsenceController.php	AbsenceController::index	ccn=18 length=104
 DependencyInjection/HolidayExtension.php	HolidayExtension::prepend	length=90
 EventSubscriber/SystemConfigurationSubscriber.php	SystemConfigurationSubscriber::onSystemConfiguration	length=84
 Service/AbsenceTimesheetService.php	AbsenceTimesheetService::findAbsenceTimesheets	ccn=17
 Service/HolidayIcsCatalog.php	HolidayIcsCatalog::definitions	length=86
-Service/WorkingTimeCalculator.php	WorkingTimeCalculator::calculateYear	length=83

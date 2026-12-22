@@ -8,6 +8,9 @@ use KimaiPlugin\HolidayBundle\Enum\CalculationMode;
 
 class HolidayConfiguration
 {
+    public const CARRY_OVER_DEFAULT_MONTH = 3;
+    public const CARRY_OVER_NEVER = 0;
+
     public function __construct(private readonly SystemConfiguration $configuration)
     {
     }
@@ -27,6 +30,33 @@ class HolidayConfiguration
     public function restrictTimesheetsToWorkdays(): bool
     {
         return (bool) ($this->configuration->find('holiday.restrict_timesheets_to_workdays') ?? false);
+    }
+
+    /** The first year whose vacation left moves to the next one; null: nothing moves. */
+    public function getCarryOverFromYear(): ?int
+    {
+        return $this->findInt('holiday.carry_over_from_year');
+    }
+
+    /** null: no limit */
+    public function getCarryOverMaxDays(): ?int
+    {
+        return $this->findInt('holiday.carry_over_max_days');
+    }
+
+    /** Carried days expire at the end of this month, March unless set; null: never. */
+    public function getCarryOverUntilMonth(): ?int
+    {
+        $month = $this->findInt('holiday.carry_over_until_month') ?? self::CARRY_OVER_DEFAULT_MONTH;
+
+        return $month === self::CARRY_OVER_NEVER ? null : $month;
+    }
+
+    private function findInt(string $key): ?int
+    {
+        $value = $this->configuration->find($key);
+
+        return $value !== null && $value !== '' ? (int) $value : null;
     }
 
     public function getAbsenceProjectId(): ?int

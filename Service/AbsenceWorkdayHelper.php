@@ -107,9 +107,9 @@ class AbsenceWorkdayHelper
 
     /**
      * Workdays covered by the absence (half-day = 0.5 per applicable day).
-     * Optionally limit to a calendar year for Urlaubskonto.
+     * Optionally limit to a calendar year for Urlaubskonto, and in it to the days up to $until.
      */
-    public function countDays(Absence $absence, ?int $year = null): float
+    public function countDays(Absence $absence, ?int $year = null, ?\DateTimeImmutable $until = null): float
     {
         $user = $absence->getUser();
         $cursor = $absence->getStartDate();
@@ -117,6 +117,7 @@ class AbsenceWorkdayHelper
         if ($user === null || $cursor === null || $end === null) {
             return 0.0;
         }
+        $end = $until !== null ? min($end, $until) : $end;
 
         $used = 0.0;
         while ($cursor <= $end) {

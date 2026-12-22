@@ -37,4 +37,9 @@ class WorkedTimeRepository
 
         return array_map(intval(...), array_column($rows, 'seconds', 'day'));
     }
+
+    public function hasEntries(User $user, \DateTimeInterface $from, \DateTimeInterface $to): bool
+    {
+        return $this->findSecondsByDay($user, $from, $to) !== [];
+    }
 }

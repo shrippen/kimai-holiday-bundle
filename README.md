@@ -19,7 +19,7 @@ Open-source Kimai plugin for working hours, overtime, absences, and public holid
 - Absences and public holidays in the core Arbeitszeiten year view (including known future days)
 - Absences: vacation (half-day), sickness (+ relative), time off in lieu (Freizeitausgleich), other — approval workflow with bulk approve/reject and undo, email notifications
 - Edit absences (resets approval when the type requires it)
-- Vacation balance (taken, requested, sick days, remaining) on the absence page
+- Vacation balance (taken, requested, sick days, remaining) on the absence page, with leftover days of the previous year if you want
 - Per-user ICS calendar feed (public holidays + approved absences) for Outlook / Google / Apple
 - Public holiday groups, manual entry, ICS import (curated calendars + custom ICS URL) and sync
 - Absences & public holidays on the Kimai calendar
@@ -75,6 +75,13 @@ Schedule that on the **host** if you want automatic updates (the official image 
 **Employment contract → Absences** lists the absences of one user and year (`/holiday/absence/{year}`, `?user=` for other
 users you may access). The tiles at the top show vacation taken, vacation requested, sick days and the remaining vacation
 (entitlement from **Profile → Employment contract**).
+
+Leftover vacation moves to the next year once **System → Settings → Carry over vacation** names the first year to carry
+over from. Carried days expire at the end of the chosen month (March unless changed) and can be limited to a maximum;
+days taken by then use carried days first. They are worked out from the recorded data and the entitlement in the contract
+today, so a later change to either also changes them; correct a wrong year with a manual booking. A year without any
+booking, absence or timesheet carries nothing, neither does an overdrawn one. Leftover days booked by hand so far count
+in addition: balance them first.
 
 - **Create** opens the absence form in a modal. Vacation, time off in lieu and "other" absences start as *Requested*;
   sickness is approved immediately.

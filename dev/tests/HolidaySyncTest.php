@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KimaiPlugin\HolidayBundle\Tests;
 
 use KimaiPlugin\HolidayBundle\Command\SyncIcsCommand;
+use KimaiPlugin\HolidayBundle\Entity\PublicHoliday;
 use KimaiPlugin\HolidayBundle\Entity\PublicHolidayGroup;
 use KimaiPlugin\HolidayBundle\Repository\PublicHolidayGroupRepository;
 use KimaiPlugin\HolidayBundle\Repository\PublicHolidayRepository;
@@ -25,6 +26,7 @@ final class HolidaySyncTest extends DatabaseTestCase
     // A public IP as host: passes the private-network guard without DNS.
     private const BROKEN_URL = 'https://93.184.216.34/broken.ics';
     private const IMPOSSIBLE_URL = 'https://93.184.216.34/impossible.ics';
+    private const ODD_NAMES_URL = 'https://93.184.216.34/odd-names.ics';
     private const WORKING_URL = 'https://93.184.216.34/working.ics';
 
     public function testBrokenCalendarDoesNotStopSync(): void
@@ -65,6 +67,23 @@ final class HolidaySyncTest extends DatabaseTestCase
         self::assertStringContainsString('Synced 2 holiday group(s), added 2 new holiday(s).', $tester->getDisplay());
     }
 
+    /** Names the database refuses as they are: Latin-1 bytes and more than 255 characters. */
+    public function testOddNamesAreStored(): void
+    {
+        $odd = $this->createGroup('A odd names', self::ODD_NAMES_URL);
+        $this->createGroup('B working', self::WORKING_URL);
+
+        $tester = $this->runSync();
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        self::assertStringContainsString('Synced 2 holiday group(s), added 3 new holiday(s).', $tester->getDisplay());
+        $names = array_map(
+            static fn (PublicHoliday $holiday): ?string => $holiday->getName(),
+            $this->service(PublicHolidayRepository::class)->findByGroupAndYear($odd, 2030)
+        );
+        self::assertSame(['Dreikönig', str_repeat('ä', 255)], $names);
+    }
+
     public function testRejectedUrlGetsReadableMessage(): void
     {
         $this->createGroup('A rejected', 'https://');
@@ -96,6 +115,10 @@ final class HolidaySyncTest extends DatabaseTestCase
                 $events = self::event('20301345') . $events;
             }
 
+            if ($url === self::ODD_NAMES_URL) {
+                $events = self::event('20300106', "Dreik\xF6nig") . self::event('20300107', str_repeat('ä', 300));
+            }
+
             return new MockResponse("BEGIN:VCALENDAR\n" . $events . "END:VCALENDAR\n");
         });
 
@@ -113,8 +136,8 @@ final class HolidaySyncTest extends DatabaseTestCase
         return $tester;
     }
 
-    private static function event(string $date): string
+    private static function event(string $date, string $name = 'New Year'): string
     {
-        return "BEGIN:VEVENT\nDTSTART;VALUE=DATE:$date\nSUMMARY:New Year\nEND:VEVENT\n";
+        return "BEGIN:VEVENT\nDTSTART;VALUE=DATE:$date\nSUMMARY:$name\nEND:VEVENT\n";
     }
 }

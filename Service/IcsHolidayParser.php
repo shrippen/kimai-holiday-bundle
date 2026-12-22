@@ -7,6 +7,9 @@ namespace KimaiPlugin\HolidayBundle\Service;
  */
 class IcsHolidayParser
 {
+    /** Width of the name column of public holidays. */
+    private const MAX_NAME_LENGTH = 255;
+
     /**
      * @param int|null $fromYear If set, keep events on/after 1 January of this year (future years included).
      *
@@ -76,6 +79,11 @@ class IcsHolidayParser
         // Unescape ICS text
         $name = str_replace(['\\\\', '\\;', '\\,', '\\n', '\\N'], ['\\', ';', ',', "\n", "\n"], $name);
 
-        return trim($name);
+        // The database refuses other encodings and longer names, which would abort the whole sync.
+        if (!mb_check_encoding($name, 'UTF-8')) {
+            $name = mb_convert_encoding($name, 'UTF-8', 'Windows-1252');
+        }
+
+        return mb_substr(trim($name), 0, self::MAX_NAME_LENGTH);
     }
 }

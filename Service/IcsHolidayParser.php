@@ -54,9 +54,16 @@ class IcsHolidayParser
             return null;
         }
 
-        $raw = $m[1];
+        $year = substr($m[1], 0, 4);
+        $month = substr($m[1], 4, 2);
+        $day = substr($m[1], 6, 2);
 
-        return sprintf('%s-%s-%s', substr($raw, 0, 4), substr($raw, 4, 2), substr($raw, 6, 2));
+        // Skip impossible dates, e.g. 20261345: they would abort the import when stored.
+        if (!checkdate((int) $month, (int) $day, (int) $year)) {
+            return null;
+        }
+
+        return sprintf('%s-%s-%s', $year, $month, $day);
     }
 
     private function extractSummary(string $block): ?string

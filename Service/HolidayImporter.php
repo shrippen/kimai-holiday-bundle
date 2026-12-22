@@ -176,8 +176,6 @@ class HolidayImporter
     {
         try {
             return $this->previewFromUrl($url, $fromYear);
-        } catch (\InvalidArgumentException $e) {
-            throw $e;
         } catch (\Throwable $e) {
             $this->logger->warning('HolidayBundle: ICS import failed: ' . $e->getMessage());
             throw new \RuntimeException('holiday.error.ics_fetch_failed', 0, $e);

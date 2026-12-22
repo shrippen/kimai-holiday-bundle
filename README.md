@@ -4,7 +4,22 @@ Open-source Kimai plugin for working hours, overtime, absences, and public holid
 
 **Requires [Kimai](https://www.kimai.org/) ≥ 2.64.** Do **not** install alongside `WorkContractBundle`; remove the commercial plugin first. Permission names and UX intentionally overlap so existing docs and habits transfer.
 
-> **Status / caveat:** This plugin was entirely vibe-coded. Not all functionality is tested end-to-end — treat it as early / experimental. In particular, **permissions around the absence approval workflow** (own vs other users, team lead vs admin, approve / reject / edit / delete) have not been fully verified. Test roles carefully before using this in production.
+> **Status:** vibe-coded and early. Tested in Kimai 2.67 only, with the default role permissions.
+
+**Tested rights on absences** (`dev/tests/RolePermissionsTest.php`, through the web pages):
+
+| Role | Own | Member of a led team, or user in no team | User of another team |
+|---|---|---|---|
+| `ROLE_USER` | view, create, edit, delete | – | – |
+| `ROLE_TEAMLEAD` | view, create, edit, delete | view, approve, reject, undo | – |
+| `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` | all | all | all |
+
+*all*: view, create, edit, approve, reject, delete, undo. Also tested: request → approve → edit (back to *Requested*) →
+reject, with the vacation balance. The API has its own tests (`dev/tests/ApiPermissionsTest.php`, without
+`ROLE_SUPER_ADMIN`); unlike the pages, it lets whoever may edit an absence set it back to *Requested*.
+
+**Not tested:** custom role permissions on the pages, other Kimai versions, the buttons in a real browser, and rights
+outside absences (working times, contracts, bookings, public holidays).
 
 | | |
 |---|---|

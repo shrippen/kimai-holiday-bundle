@@ -77,10 +77,25 @@ check() {
     echo "ok $url"
 }
 check "/en/holiday/absence" 200 "Vacation left"
+version="$(php -r 'echo json_decode(file_get_contents($argv[1]), true)["version"];' "$PLUGIN/composer.json")"
+check "/en/holiday/absence" 200 "data-kpu-update=\"kimai-holiday\" data-kpu-version=\"$version\""
+check "/en/admin/system-config/edit/holiday" 200 "Check for updates"
 check "/en/holiday/absence-calendar" 200 "data-holiday-autosubmit"
 check "/en/holiday/public-holidays" 200 "public-holidays/group/create"
 check "/en/holiday/working-times" 200
 check "/en/holiday/absence/ics" 200
+
+# switched off: no hint in the page, so no request
+php -r '
+    $url = parse_url(getenv("DATABASE_URL"));
+    $dsn = sprintf("mysql:host=%s;port=%d;dbname=%s", $url["host"], $url["port"] ?? 3306, ltrim($url["path"], "/"));
+    (new PDO($dsn, urldecode($url["user"]), urldecode($url["pass"] ?? "")))
+        ->exec("INSERT INTO kimai2_configuration (name, value) VALUES (\"holiday.update_check\", \"0\")");
+'
+console cache:pool:clear cache.app > /dev/null
+absences="$(curl -sf -b "$JAR" "$BASE/en/holiday/absence")"
+grep -q "data-kpu-update=\"kimai-holiday\"" <<< "$absences" && fail "update hint although switched off"
+echo "ok update check off"
 
 # Without the session: the API wants a token, an unknown ICS token finds nothing.
 JAR="$(mktemp)"

@@ -29,6 +29,12 @@ class HolidayConfiguration
         return (bool) ($this->configuration->find('holiday.restrict_timesheets_to_workdays') ?? false);
     }
 
+    // Whether the absence page asks for a newer plugin version (in the browser, see kit.update_hint).
+    public function isUpdateCheck(): bool
+    {
+        return (bool) ($this->configuration->find('holiday.update_check') ?? true);
+    }
+
     public function getAbsenceProjectId(): ?int
     {
         $id = $this->configuration->find('holiday.absence_project_id');

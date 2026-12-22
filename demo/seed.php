@@ -7,6 +7,7 @@
  * demo/start.sh runs both.
  */
 
+use App\Entity\Configuration;
 use App\Entity\User;
 use App\Kernel;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
@@ -23,6 +24,13 @@ require __DIR__ . '/DemoWorld.php';
 $kernel = new Kernel('prod', false);
 $kernel->boot();
 $em = $kernel->getContainer()->get('doctrine')->getManager();
+
+// The demo must not ask for updates (screenshots). Before "Already seeded", so every run sets it.
+$settings = $em->getRepository(Configuration::class);
+$key = 'holiday.update_check';
+$setting = $settings->findOneBy(['name' => $key]) ?? (new Configuration())->setName($key);
+$settings->saveConfiguration($setting->setValue(false));
+$kernel->getContainer()->get('cache.app')->delete('configurations'); // Kimai caches the settings for a day
 
 $world = new DemoWorld(getenv('DEMO_LANG') ?: 'de', null, 'today');
 $w = $world->data;

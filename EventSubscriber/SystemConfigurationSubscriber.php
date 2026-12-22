@@ -22,16 +22,6 @@ class SystemConfigurationSubscriber implements EventSubscriberInterface
 
     public function onSystemConfiguration(SystemConfigurationEvent $event): void
     {
-        $modes = [
-            'holiday.calc_mode.compensate' => CalculationMode::COMPENSATE->value,
-            'holiday.calc_mode.reduce' => CalculationMode::REDUCE->value,
-        ];
-
-        $modeOptions = [
-            'choices' => $modes,
-            'choice_translation_domain' => 'messages',
-        ];
-
         $event->addConfiguration(
             (new SystemConfigurationModel('holiday'))
                 ->setTranslation('holiday.settings_section')
@@ -63,8 +53,29 @@ class SystemConfigurationSubscriber implements EventSubscriberInterface
                         ->setTranslationDomain('messages')
                         ->setRequired(false)
                         ->setType(IntegerType::class),
+                    (new Configuration('holiday.update_check'))
+                        ->setLabel('holiday.update_check')
+                        ->setTranslationDomain('messages')
+                        ->setRequired(false)
+                        ->setType(CheckboxType::class)
+                        ->setValue(true)
+                        ->setOptions(['help' => 'holiday.update_check.help']),
                 ])
         );
+
+        $this->addCalculationSection($event);
+    }
+
+    // Own section: how each kind of absence and public holidays count against the expected time.
+    private function addCalculationSection(SystemConfigurationEvent $event): void
+    {
+        $modeOptions = [
+            'choices' => [
+                'holiday.calc_mode.compensate' => CalculationMode::COMPENSATE->value,
+                'holiday.calc_mode.reduce' => CalculationMode::REDUCE->value,
+            ],
+            'choice_translation_domain' => 'messages',
+        ];
 
         $event->addConfiguration(
             (new SystemConfigurationModel('holiday_calculation'))

@@ -24,7 +24,7 @@ Open-source Kimai plugin for working hours, overtime, absences, and public holid
 - Public holiday groups, manual entry, ICS import (curated calendars + custom ICS URL) and sync
 - Absences & public holidays on the Kimai calendar
 - Absence calendar team report (year or month, requested vs. approved) + CSV export
-- System settings: calculation modes (compensate vs reduce), comment required, workday timesheet restriction, auto absence timesheets
+- System settings: calculation modes (compensate vs reduce), comment required, workday timesheet restriction, auto absence timesheets, update check
 - REST API under `/api/holiday/...`
 
 ## Installation
@@ -107,6 +107,16 @@ is shown after the import.
 
 **Employment contract → Working times**, absence menu (umbrella icon) next to the user picker → **Manual booking**, adds working time or vacation days to a user's balance. Bookings
 cannot be edited; book the opposite amount to correct a mistake. The same menu opens the month PDFs.
+
+## Update notice
+
+If there is a newer release, the absence page shows a notice with a link to the release page.
+
+- Fetched: `https://shrippen.github.io/versions.json`, without parameters, at most once a day; if that fails, again on the
+  next visit of the page.
+- Only in the browser of users with the `plugins` permission.
+- Nothing is downloaded or installed.
+- Switch it off: **System → Settings → Working Hours & Holidays → Check for updates**.
 
 ## User interface
 

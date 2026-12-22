@@ -75,7 +75,7 @@ class AbsenceApiController extends AbstractController
     }
 
     #[Route(path: '/absences', name: 'api_holiday_absences_create', methods: ['POST'])]
-    // Also gates creating for others; the absence page does not ask for it there.
+    // Also gates creating for others; the absence page does not ask for it there, but for "absence".
     #[IsGranted('edit_own_absence')]
     public function create(Request $request): JsonResponse
     {

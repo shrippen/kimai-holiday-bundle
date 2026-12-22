@@ -93,8 +93,8 @@ exports.
 - `dev/ci.sh` loads only five pages (`AUDIT.md`, finding 2).
 - The absence page counts requested vacation days and sick days itself, and counts
   sickness differently from the calculation (not in `AUDIT.md`).
-- The rights stand in three places; the API's rules for listing and creating for
-  others differ from the pages (`AUDIT.md`, finding 3). The absence page and the
+- The API's rules for listing, creating, approving, rejecting and requesting again
+  differ from the pages (`AUDIT.md`, finding 3). The absence page and the
   contract page each decide access to another user themselves (not in `AUDIT.md`).
 - The public holidays of a user are put together in seven places, often straight from
   the database (`AUDIT.md`, finding 4).

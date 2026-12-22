@@ -24,7 +24,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  * - approval_other_absence also creates for others, the page wants edit_other_absence
  * - the list of others wants view_other_absence, the page also takes hours_other_profile or edit_other_absence
  * - creating for others also wants edit_own_absence, the page does not
- * - request, approve and reject do not ask for "absence", the approve and reject pages do
+ * - create, request, approve and reject do not ask for "absence", the create, approve and reject pages do
  * - request takes any status from an editor, the page only undoes an own decision of an approver
  */
 final class ApiPermissionsTest extends DatabaseTestCase

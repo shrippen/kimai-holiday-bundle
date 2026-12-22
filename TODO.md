@@ -20,7 +20,7 @@ Legende: ✅ = live reproduziert, 📖 = aus Code-Review
 - [x] 📖 Feiertage in Abwesenheiten überspringen (AbsenceWorkdayHelper::isAbsenceApplicableDay)
 - [x] ✅ Urlaubsanspruch anteilig bei unterjährigem Ein-/Austritt (UserWorkContract.php:49) — 1/12 je vollem Monat, auf halbe Tage aufgerundet
 - [x] ✅ Routen `{year}`/`{month}` mit \d+, Monat 1–12 prüfen
-- [x] 📖 Monatssperre wirksam machen bzw. Kimai-Lock in assertRangeNotLocked prüfen — Kimai-Freigabe (WorkingTimeService::isApproved) wird jetzt geprüft; die Plugin-eigene Sperr-UI (working_times.html.twig) wird weiterhin nirgends gerendert, Sperren nur per POST möglich
+- [x] 📖 Monatssperre wirksam machen bzw. Kimai-Lock in assertRangeNotLocked prüfen — Kimai-Freigabe (WorkingTimeService::isApproved) wird jetzt geprüft; die Plugin-eigene Sperre wird im Zeilenmenü der Arbeitszeiten-Seite gesetzt und gelöst
 - [x] 📖 Datumsvergleiche per format('Y-m-d') (Absence::coversDate)
 - [x] 📖 Workday-Restriktion als Validierungsfehler statt InvalidArgumentException (TimesheetValidationSubscriber.php:64) — jetzt `Validator/TimesheetWorkday` (TimesheetConstraint)
 - [x] 📖 Kleinkram: halbe Krankheitstage (WorkingTimeCalculator.php:262), CalendarFeed über Jahreswechsel, CSV-Formel-Injection, ICS fold() UTF-8-sicher, SSRF-Schutz beim ICS-Import (interne Adressen)
@@ -30,8 +30,4 @@ Legende: ✅ = live reproduziert, 📖 = aus Code-Review
 Ein Hinweis für Admins, wenn es ein neueres Release gibt, weil Kimai-Plugins von Hand kopiert werden und sonst niemand davon erfährt.
 Format und Regeln: `shrippen.github.io/overview/VERSIONS.md`.
 
-- [ ] Kit auf 0.8 bringen: `../Kante/kimai/kit/bin/sync.sh .`
-- [ ] `{{ kit.update_hint('kimai-holiday', <version>, {enabled: …}) }}` auf der Einstellungs- oder Übersichtsseite; Version aus `composer.json` (`version`)
-- [ ] Einstellung „Nach Updates suchen“ (Standard an); im Demo-Modus immer aus
-- [ ] README: was abgerufen wird (`https://shrippen.github.io/versions.json` ohne Parameter, höchstens einmal am Tag, nur im Browser von Nutzern mit dem Recht `plugins`)
 - [ ] Nach jedem Release `python3 ../shrippen.github.io/overview/tools/build-versions.py` und `docs/versions.json` dort committen

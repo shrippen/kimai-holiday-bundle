@@ -1,0 +1,67 @@
+{# Month report of the working times, on Kimai's PDF layout (styles and page footer). #}
+{% extends 'export/pdf-layout.html.twig' %}
+
+{% block document_title %}{{ 'work_times'|trans }} {{ user.displayName }} {{ '%d-%02d'|format(year, month.month) }}{% endblock %}
+
+{# tighter rows than Kimai's default, so that a month fits on one page #}
+{% block styles %}
+    {{ parent() }}
+    <style>
+        td, th { padding-top: 1mm; padding-bottom: 1mm; }
+    </style>
+{% endblock %}
+
+{% block summary %}
+    <h2>
+        {{ 'work_times'|trans }} &ndash; {{ user.displayName }} &ndash;
+        {{ create_date('%d-%02d-01'|format(year, month.month))|month_name(true) }}
+    </h2>
+    <table class="items">
+        <thead>
+        <tr>
+            <th class="center">{{ 'work_times_should'|trans }}</th>
+            <th class="center">{{ 'work_times_is'|trans }}</th>
+            <th class="center">{{ 'holiday.report.delta'|trans }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr class="summary">
+            <td class="duration">{{ month.expected|duration }}</td>
+            <td class="duration">{{ month.actual|duration }}</td>
+            <td class="duration">{{ month.delta > 0 ? '+' }}{{ month.delta|duration }}</td>
+        </tr>
+        </tbody>
+    </table>
+    <br>
+{% endblock %}
+
+{% block items %}
+    <table class="items">
+        <thead>
+        <tr>
+            <th>{{ 'date'|trans }}</th>
+            <th>{{ 'holiday.report.note'|trans }}</th>
+            <th class="center">{{ 'work_times_should'|trans }}</th>
+            <th class="center">{{ 'work_times_is'|trans }}</th>
+            <th class="center">{{ 'holiday.report.delta'|trans }}</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for day in month.days %}
+            {# why the day differs, e.g. "New Year" or "Sickness (Half day)" #}
+            {% set half = ' (' ~ 'holiday.absence.half_day'|trans ~ ')' %}
+            {% set notes = day.publicHoliday ? [day.publicHolidayName ~ (day.publicHolidayHalf ? half)] : [] %}
+            {% for absence in day.absences %}
+                {% set notes = notes|merge([('holiday.absence.type.' ~ absence.type)|trans ~ (absence.halfDay ? half)]) %}
+            {% endfor %}
+            <tr class="{{ cycle(['odd', 'even'], loop.index0) }}">
+                <td class="text-nowrap">{{ day.date|date_short }}</td>
+                <td>{{ notes|join(', ') }}</td>
+                <td class="duration">{{ day.expected|duration }}</td>
+                <td class="duration">{{ day.actual|duration }}</td>
+                <td class="duration">{{ day.delta > 0 ? '+' }}{{ day.delta|duration }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

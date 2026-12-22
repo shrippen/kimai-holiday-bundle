@@ -3,6 +3,7 @@
 namespace KimaiPlugin\HolidayBundle\Controller;
 
 use App\Controller\AbstractController;
+use App\Entity\User;
 use App\Repository\UserRepository;
 use App\Utils\PageSetup;
 use KimaiPlugin\HolidayBundle\Entity\ManualBooking;
@@ -12,15 +13,21 @@ use KimaiPlugin\HolidayBundle\Repository\ManualBookingRepository;
 use KimaiPlugin\HolidayBundle\Service\MonthLockService;
 use KimaiPlugin\HolidayBundle\Service\WorkingTimeCalculator;
 use KimaiPlugin\HolidayBundle\Service\WorkingTimePdfExporter;
+use Symfony\Component\Form\Extension\Core\Type\FormType;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route(path: '/holiday')]
 class ContractController extends AbstractController
 {
+    use HolidayUiTrait;
     use TargetUserTrait;
+
+    private const LOCK_CSRF_ID = 'holiday_month_lock';
 
     public function __construct(
         private readonly WorkingTimeCalculator $calculator,
@@ -28,6 +35,7 @@ class ContractController extends AbstractController
         private readonly ManualBookingRepository $bookingRepository,
         private readonly WorkingTimePdfExporter $pdfExporter,
         private readonly UserRepository $userRepository,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -57,34 +65,36 @@ class ContractController extends AbstractController
         ]);
     }
 
-    #[Route(path: '/working-times/{year}/{month}/lock', name: 'holiday_month_lock', methods: ['POST'], requirements: ['year' => '\d{4}', 'month' => '\d{1,2}'])]
+    #[Route(path: '/working-times/{year}/{month}/lock', name: 'holiday_month_lock', methods: ['GET', 'POST'], requirements: ['year' => '\d{4}', 'month' => '\d{1,2}'])]
     #[IsGranted('approve_times_contract')]
     public function lockMonth(Request $request, int $year, int $month): Response
     {
         $this->assertValidMonth($month);
-        if (!$this->isCsrfTokenValid('holiday_month_lock', (string) $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token');
-        }
         $user = $this->getTargetUser($request, $this->userRepository);
+        if ($request->isMethod('GET')) {
+            return $this->renderLockDialog($user, $year, $month, 'holiday_month_lock', 'holiday.month_lock.lock');
+        }
+        $this->assertLockCsrf($request);
         $this->monthLockService->lock($user, $year, $month, $this->getUser());
         $this->flashSuccess('action.update.success');
 
-        return $this->redirectToRoute('holiday_working_times', ['year' => $year, 'user' => $user->getId()]);
+        return $this->formSuccess($request, 'holiday_working_times', ['year' => $year, 'user' => $user->getId()]);
     }
 
-    #[Route(path: '/working-times/{year}/{month}/unlock', name: 'holiday_month_unlock', methods: ['POST'], requirements: ['year' => '\d{4}', 'month' => '\d{1,2}'])]
+    #[Route(path: '/working-times/{year}/{month}/unlock', name: 'holiday_month_unlock', methods: ['GET', 'POST'], requirements: ['year' => '\d{4}', 'month' => '\d{1,2}'])]
     #[IsGranted('unlock_times_contract')]
     public function unlockMonth(Request $request, int $year, int $month): Response
     {
         $this->assertValidMonth($month);
-        if (!$this->isCsrfTokenValid('holiday_month_lock', (string) $request->request->get('_token'))) {
-            throw $this->createAccessDeniedException('Invalid CSRF token');
-        }
         $user = $this->getTargetUser($request, $this->userRepository);
+        if ($request->isMethod('GET')) {
+            return $this->renderLockDialog($user, $year, $month, 'holiday_month_unlock', 'holiday.month_lock.unlock');
+        }
+        $this->assertLockCsrf($request);
         $this->monthLockService->unlock($user, $year, $month);
         $this->flashSuccess('action.update.success');
 
-        return $this->redirectToRoute('holiday_working_times', ['year' => $year, 'user' => $user->getId()]);
+        return $this->formSuccess($request, 'holiday_working_times', ['year' => $year, 'user' => $user->getId()]);
     }
 
     #[Route(path: '/working-times/{year}/{month}/pdf', name: 'holiday_month_pdf', methods: ['GET'], requirements: ['year' => '\d{4}', 'month' => '\d{1,2}'])]
@@ -94,18 +104,48 @@ class ContractController extends AbstractController
         $this->assertValidMonth($month);
         $user = $this->getTargetUser($request, $this->userRepository);
         $yearData = $this->calculator->calculateYear($user, $year);
-        $html = $this->pdfExporter->renderHtml($user, $yearData, $month);
 
-        return new Response($html, 200, [
-            'Content-Type' => 'text/html; charset=UTF-8',
-            'Content-Disposition' => sprintf('inline; filename="working-times-%d-%02d.html"', $year, $month),
-        ]);
+        return $this->pdfExporter->renderPdf($user, $yearData, $month);
     }
 
     private function assertValidMonth(int $month): void
     {
         if ($month < 1 || $month > 12) {
             throw $this->createNotFoundException('Invalid month');
+        }
+    }
+
+    /** Confirmation before (un)locking, in Kimai's modal or as a page; $key: translation key of the action. */
+    private function renderLockDialog(User $user, int $year, int $month, string $route, string $key): Response
+    {
+        $back = ['year' => $year, 'user' => $user->getId()];
+        $form = $this->container->get('form.factory')->createNamed('', FormType::class, null, [
+            'action' => $this->generateUrl($route, ['year' => $year, 'month' => $month, 'user' => $user->getId()]),
+            'method' => 'POST',
+            'csrf_field_name' => '_token',
+            'csrf_token_id' => self::LOCK_CSRF_ID,
+            // Kimai's working times page reloads itself on this event
+            'attr' => ['data-form-event' => 'kimai.workingTimesUpdate'],
+        ]);
+
+        $page = new PageSetup($key);
+        $page->setHelp($this->helpUrl('month-lock'));
+
+        return $this->render('@Holiday/contract/month_lock.html.twig', [
+            'page_setup' => $page,
+            'form' => $form->createView(),
+            'title' => $key,
+            'message' => $key . '_message',
+            'target_user' => $user,
+            'month' => new \DateTimeImmutable(sprintf('%d-%02d-01', $year, $month)),
+            'back' => $this->generateUrl('holiday_working_times', $back),
+        ]);
+    }
+
+    private function assertLockCsrf(Request $request): void
+    {
+        if (!$this->isCsrfTokenValid(self::LOCK_CSRF_ID, (string) $request->request->get('_token'))) {
+            throw $this->createAccessDeniedException('Invalid CSRF token');
         }
     }
 
@@ -116,6 +156,12 @@ class ContractController extends AbstractController
         $user = $this->getTargetUser($request, $this->userRepository);
         $form = $this->createForm(ManualBookingType::class);
         $form->handleRequest($request);
+
+        // No booking is added to a locked month, e.g. no overtime on 31 March once March is locked
+        $day = $form->get('bookingDate')->getData();
+        if ($form->isSubmitted() && $day !== null && $this->monthLockService->isDateLocked($user, $day)) {
+            $form->get('bookingDate')->addError(new FormError($this->translator->trans('holiday.error.month_locked', [], 'flashmessages')));
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var ManualBookingKind $kind */

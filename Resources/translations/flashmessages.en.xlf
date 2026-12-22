@@ -62,6 +62,18 @@
         <source>holiday.error.invalid_duration</source>
         <target>The duration must be between 0 and 24 hours.</target>
       </trans-unit>
+      <trans-unit id="h020" resname="holiday.error.half_day_not_allowed">
+        <source>holiday.error.half_day_not_allowed</source>
+        <target>Half-day vacation is not allowed.</target>
+      </trans-unit>
+      <trans-unit id="h022" resname="holiday.error.no_field">
+        <source>holiday.error.no_field</source>
+        <target>No known field to change was sent.</target>
+      </trans-unit>
+      <trans-unit id="h021" resname="holiday.error.invalid_half_day">
+        <source>holiday.error.invalid_half_day</source>
+        <target>Half day must be true or false.</target>
+      </trans-unit>
       <trans-unit id="h015" resname="holiday.error.overlap">
         <source>holiday.error.overlap</source>
         <target>This absence overlaps with an existing absence.</target>
@@ -81,6 +93,10 @@
       <trans-unit id="h019" resname="holiday.error.invalid_comment">
         <source>holiday.error.invalid_comment</source>
         <target>The comment must be a string.</target>
+      </trans-unit>
+      <trans-unit id="h023" resname="holiday.error.no_approval_needed">
+        <source>holiday.error.no_approval_needed</source>
+        <target>This absence type needs no approval.</target>
       </trans-unit>
     </body>
   </file>

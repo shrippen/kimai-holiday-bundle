@@ -27,6 +27,8 @@
 
 {% block page_content_start %}
     {{ kit.result_callouts() }}
+    {# hidden until the browser finds a newer release, only for users who may manage plugins #}
+    {{ kit.update_hint('kimai-holiday', update_hint.version, {enabled: update_hint.enabled}) }}
     {{ parent() }}
 {% endblock %}
 
@@ -64,8 +66,22 @@
         {label: 'holiday.kpi.vacation_taken'|trans, value: kpi.taken|amount, hint: 'days'|trans},
         {label: 'holiday.kpi.vacation_requested'|trans, value: kpi.requested|amount, hint: 'days'|trans, tier: kpi.requested > 0 ? 1 : null},
         {label: 'holiday.kpi.sick_days'|trans, value: kpi.sick|amount, hint: 'days'|trans, tier: kpi.sick > 0 ? 2 : null},
-        {label: 'holiday.kpi.vacation_left'|trans, value: kpi.left|amount, hint: 'holiday.kpi.of_entitlement'|trans({'%days%': kpi.entitlement|amount}), highlight: true, url: contract_url},
+        {label: 'holiday.kpi.vacation_left'|trans, value: account.vacationBalance|amount, hint: 'holiday.kpi.of_entitlement'|trans({'%days%': account.vacationEntitlement|amount}), highlight: true, url: contract_url},
     ]) }}
+    {% if account.vacationExpired > 0 %}
+        {% set carry_note = 'holiday.carry_over.expired' %}
+    {% elseif account.vacationCarriedUntil and account.vacationCarriedUntil|date('Y-m-d') >= 'now'|date('Y-m-d') %}
+        {% set carry_note = 'holiday.carry_over.until' %}
+    {% elseif account.vacationCarried > 0 %}{# no deadline, or all taken in time #}
+        {% set carry_note = 'holiday.carry_over.kept' %}
+    {% endif %}
+    {% if carry_note is defined %}
+        <p class="text-secondary">{{ carry_note|trans({
+            '%days%': (account.vacationExpired ?: account.vacationCarried)|amount,
+            '%year%': year - 1,
+            '%date%': account.vacationCarriedUntil ? account.vacationCarriedUntil|date_short : '',
+        }) }}</p>
+    {% endif %}
 
     {% if not dataTable.hasResults() %}
         {{ kit.empty_state(

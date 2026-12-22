@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Run by dev/ci.sh against an installed Kimai, which brings PHPUnit and the autoloader. -->
+<phpunit bootstrap="tests/bootstrap.php" colors="true" cacheResult="false" failOnWarning="true" failOnRisky="true">
+    <php>
+        <!-- as in Kimai: deprecations of its packages are reported, not a failure -->
+        <env name="SYMFONY_DEPRECATIONS_HELPER" value="weak"/>
+    </php>
+    <testsuites>
+        <testsuite name="holiday">
+            <directory>tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

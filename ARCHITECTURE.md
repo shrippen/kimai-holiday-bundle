@@ -17,9 +17,9 @@ exports.
 |---|---|
 | `Enum/` | The fixed choices of the domain (absence type and status, calculation mode, kind of a manual booking). |
 | `Entity/` | What is stored: absence, public holiday and its group, manual booking, month lock, calendar token. |
-| `Repository/` | The queries, one class per entity. |
+| `Repository/` | The queries, one class per entity; `WorkedTimeRepository` reads the booked hours from Kimai's timesheets. |
 | `Migrations/` | One version file per schema change; a released one is never edited. |
-| `Service/WorkingTimeCalculator.php`, `AbsenceWorkdayHelper.php`, `UserWorkContract.php` | The calculation: target, actual and balance per day and year, vacation days, what an absence or public holiday credits on a day; which days are workdays; the user's contract data. |
+| `Service/WorkingTimeCalculator.php`, `VacationAccount.php`, `AbsenceWorkdayHelper.php`, `UserWorkContract.php` | The calculation: target, actual and balance per day and year, vacation days with those left from the year before, what an absence or public holiday credits on a day; which days are workdays; the user's contract data. |
 | `Service/AbsenceApprovalService.php`, `AbsenceTimesheetService.php`, `AbsenceNotifier.php`, `MonthLockService.php` | The use cases on absences: create, change, approve, reject, delete; the compensating timesheet entries; mails; locked months. |
 | `Service/AbsencePermissions.php` | Who may see, edit, approve or delete whose absences, and who may reach another user's data. The one place for these rules. |
 | `Service/HolidayImporter.php`, `HolidayIcsCatalog.php`, `IcsHolidayParser.php` | Public holidays from calendar feeds; the only code that fetches from another server. |
@@ -30,16 +30,17 @@ exports.
 | `API/`, `Ics/` | The REST API (`/api/holiday/…`); the calendar feed that needs no login, only the token. |
 | `Command/` | Console commands: install, fetch public holidays. |
 | `Form/`, `Validator/` | Symfony forms, the extension of Kimai's contract form; the rule "timesheets on workdays only". |
+| `Twig/` | Functions for templates that override Kimai's pages and therefore get no data from a plugin controller. |
 | `EventSubscriber/` | Hooks into Kimai: menu, permissions, settings, page actions (`Actions/`), calendar sources, absences and public holidays in Kimai's working time view. |
 | `Resources/views/`, `Resources/translations/` | Templates per page; all texts, German and English, same keys. `_kit/` and `kpu.*.xlf` are the vendored Kimai plugin kit, never edited here. |
 | `HolidayBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai; the permissions per role (`HolidayExtension.php`). |
-| `dev/` | The checks of translations and of the release zip in a real Kimai. |
+| `dev/` | The checks of translations and of the release zip in a real Kimai; the tests (`dev/tests/`), run there with Kimai's PHPUnit. |
 | `demo/`, `docs/`, `scripts/`, `tools/` | Not part of the plugin zip: demo data, landing page, release and check scripts. |
 
 ## Layers
 
 ```
- entry points   Controller   API   Ics   Command   EventSubscriber   Form   Validator
+ entry points   Controller   API   Ics   Command   EventSubscriber   Form   Validator   Twig
                      │  ask for a use case or a number, show the answer
                      ▼
  work           Service ─────────► Kimai's services      calendar feeds
@@ -74,7 +75,7 @@ exports.
 
 | Change | Touch |
 |---|---|
-| A rule of how hours or vacation days are counted | The calculation (`Service/WorkingTimeCalculator.php`, `AbsenceWorkdayHelper.php`), a unit test |
+| A rule of how hours or vacation days are counted | The calculation (`Service/WorkingTimeCalculator.php`, `VacationAccount.php`, `AbsenceWorkdayHelper.php`), a test in `dev/tests/` |
 | A new absence type or status | `Enum/` (a type also says whether it needs approval), the calculation, the calendar feed (`Service/UserIcsCalendarBuilder.php`), the forms and templates, texts; a status also in `Service/AbsenceApprovalService.php` |
 | A rule on who may do what | `Service/AbsencePermissions.php`; a new permission in `DependencyInjection/HolidayExtension.php` and `EventSubscriber/PermissionSectionSubscriber.php` |
 | A step in creating, approving or deleting an absence | `Service/AbsenceApprovalService.php` |
@@ -88,28 +89,18 @@ exports.
 
 ## Known deviations
 
-- What an absence or a public holiday credits on a day is built three times, and the
-  versions differ (`AUDIT.md`, finding 1).
-- The calculation has no test, and `dev/ci.sh` loads only five pages
-  (`AUDIT.md`, finding 2).
+- `dev/ci.sh` loads only a few pages (`AUDIT.md`, finding 2).
 - The absence page counts requested vacation days and sick days itself, and counts
   sickness differently from the calculation (not in `AUDIT.md`).
-- The rights stand in four places; the API checks differently from the pages
-  (`AUDIT.md`, finding 3). The absence page and the contract page each decide access
-  to another user themselves (not in `AUDIT.md`).
+- The absence page and the contract page each decide access to another user
+  themselves (not in `AUDIT.md`).
 - The public holidays of a user are put together in seven places, often straight from
   the database (`AUDIT.md`, finding 4).
 - Pages, API, a subscriber and a form extension use repositories directly, also for
   absences, bookings, public holidays and Kimai's users and teams
   (not in `AUDIT.md`).
-- Two services build queries themselves: `WorkingTimeCalculator` and
-  `AbsenceTimesheetService` (not in `AUDIT.md`).
-- One setting has no effect and some functions nothing calls
-  (`AUDIT.md`, finding 5).
-- The plugin's own month lock (table, service, two addresses) has no page; Kimai's
-  approval lock is the one in use (`AUDIT.md`, finding 6).
+- A service builds a query itself: `AbsenceTimesheetService` (not in `AUDIT.md`).
 - Creating and changing an absence repeat the same steps (`AUDIT.md`, finding 7).
-- Two names state the wrong format: the "Excel" export writes CSV, the "PDF" export
-  HTML (`AUDIT.md`, finding 8).
+- A name states the wrong format: the "Excel" export writes CSV (`AUDIT.md`, finding 8).
 - Small copies: the list of rights for administrators, the help address, the mark of
   a public holiday taken from an unrelated subscriber (`AUDIT.md`, finding 9).

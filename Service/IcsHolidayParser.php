@@ -7,6 +7,9 @@ namespace KimaiPlugin\HolidayBundle\Service;
  */
 class IcsHolidayParser
 {
+    /** Width of the name column of public holidays. */
+    private const MAX_NAME_LENGTH = 255;
+
     /**
      * @param int|null $fromYear If set, keep events on/after 1 January of this year (future years included).
      *
@@ -54,9 +57,16 @@ class IcsHolidayParser
             return null;
         }
 
-        $raw = $m[1];
+        $year = substr($m[1], 0, 4);
+        $month = substr($m[1], 4, 2);
+        $day = substr($m[1], 6, 2);
 
-        return sprintf('%s-%s-%s', substr($raw, 0, 4), substr($raw, 4, 2), substr($raw, 6, 2));
+        // Skip impossible dates, e.g. 20261345: they would abort the import when stored.
+        if (!checkdate((int) $month, (int) $day, (int) $year)) {
+            return null;
+        }
+
+        return sprintf('%s-%s-%s', $year, $month, $day);
     }
 
     private function extractSummary(string $block): ?string
@@ -69,6 +79,11 @@ class IcsHolidayParser
         // Unescape ICS text
         $name = str_replace(['\\\\', '\\;', '\\,', '\\n', '\\N'], ['\\', ';', ',', "\n", "\n"], $name);
 
-        return trim($name);
+        // The database refuses other encodings and longer names, which would abort the whole sync.
+        if (!mb_check_encoding($name, 'UTF-8')) {
+            $name = mb_convert_encoding($name, 'UTF-8', 'Windows-1252');
+        }
+
+        return mb_substr(trim($name), 0, self::MAX_NAME_LENGTH);
     }
 }

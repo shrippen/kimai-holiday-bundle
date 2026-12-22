@@ -7,7 +7,6 @@ use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceStatus;
-use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 
 /**
  * @extends ServiceEntityRepository<Absence>
@@ -50,30 +49,6 @@ class AbsenceRepository extends ServiceEntityRepository
             ->andWhere('a.startDate <= :to')
             ->andWhere('a.endDate >= :from')
             ->setParameter('user', $user)
-            ->setParameter('status', AbsenceStatus::APPROVED)
-            ->setParameter('from', $from)
-            ->setParameter('to', $to)
-            ->orderBy('a.startDate', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * @param User[] $users
-     * @return Absence[]
-     */
-    public function findApprovedForUsersBetween(array $users, \DateTimeInterface $from, \DateTimeInterface $to): array
-    {
-        if ($users === []) {
-            return [];
-        }
-
-        return $this->createQueryBuilder('a')
-            ->andWhere('a.user IN (:users)')
-            ->andWhere('a.status = :status')
-            ->andWhere('a.startDate <= :to')
-            ->andWhere('a.endDate >= :from')
-            ->setParameter('users', $users)
             ->setParameter('status', AbsenceStatus::APPROVED)
             ->setParameter('from', $from)
             ->setParameter('to', $to)
@@ -149,29 +124,6 @@ class AbsenceRepository extends ServiceEntityRepository
             ->setParameter('from', $from)
             ->setParameter('to', $to)
             ->orderBy('a.startDate', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * @return Absence[]
-     */
-    public function findApprovedVacationsInYear(User $user, int $year): array
-    {
-        $start = new \DateTimeImmutable(sprintf('%d-01-01', $year));
-        $end = new \DateTimeImmutable(sprintf('%d-12-31', $year));
-
-        return $this->createQueryBuilder('a')
-            ->andWhere('a.user = :user')
-            ->andWhere('a.type = :type')
-            ->andWhere('a.status = :status')
-            ->andWhere('a.startDate <= :end')
-            ->andWhere('a.endDate >= :start')
-            ->setParameter('user', $user)
-            ->setParameter('type', AbsenceType::VACATION)
-            ->setParameter('status', AbsenceStatus::APPROVED)
-            ->setParameter('start', $start)
-            ->setParameter('end', $end)
             ->getQuery()
             ->getResult();
     }

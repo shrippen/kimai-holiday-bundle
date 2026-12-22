@@ -5,6 +5,7 @@ namespace KimaiPlugin\HolidayBundle\Controller;
 use App\Controller\AbstractController;
 use App\Entity\User;
 use App\Form\Type\UserType;
+use App\Plugin\PluginManager;
 use App\Repository\Query\BaseQuery;
 use App\Repository\UserRepository;
 use App\Utils\DataTable;
@@ -19,6 +20,7 @@ use KimaiPlugin\HolidayBundle\Service\AbsenceApprovalService;
 use KimaiPlugin\HolidayBundle\Service\AbsenceExcelExporter;
 use KimaiPlugin\HolidayBundle\Service\AbsencePermissions;
 use KimaiPlugin\HolidayBundle\Service\AbsenceWorkdayHelper;
+use KimaiPlugin\HolidayBundle\Service\HolidayConfiguration;
 use KimaiPlugin\HolidayBundle\Service\UserIcsTokenService;
 use KimaiPlugin\HolidayBundle\Service\WorkingTimeCalculator;
 use Pagerfanta\Adapter\ArrayAdapter;
@@ -58,6 +60,8 @@ class AbsenceController extends AbstractController
         private readonly AbsenceWorkdayHelper $workdayHelper,
         private readonly AbsencePermissions $permissions,
         private readonly TranslatorInterface $translator,
+        private readonly HolidayConfiguration $configuration,
+        private readonly PluginManager $plugins,
     ) {
     }
 
@@ -132,14 +136,7 @@ class AbsenceController extends AbstractController
         $page->setHelp($this->helpUrl('absences'));
         $page->setDataTable($table);
 
-        $userForm = null;
-        if ($this->isGranted('hours_other_profile') || $this->isGranted('view_other_absence') || $this->isGranted('edit_other_absence')) {
-            $userForm = $this->createFormForGetRequest(FormType::class, ['user' => $user], [
-                'action' => $this->generateUrl('holiday_absence', ['year' => $year]),
-                'csrf_protection' => false,
-            ]);
-            $userForm->add('user', UserType::class, ['label' => false, 'required' => true]);
-        }
+        $userForm = $this->createUserForm($user, $year);
 
         $currentYear = (int) date('Y');
         $userParam = $user === $this->getUser() ? null : $user->getId();
@@ -153,20 +150,49 @@ class AbsenceController extends AbstractController
             'user_form' => $userForm?->createView(),
             'absence_days' => $absenceDays,
             'can_create' => $canCreate,
+            'update_hint' => $this->updateHint(),
             'bulk_enabled' => $canApprove && $hasRequested,
             'kpi' => [
-                'taken' => $this->calculator->calculateVacationDaysUsed($user, $year),
+                'taken' => $yearData['vacationUsed'],
                 'requested' => $requestedVacation,
                 'sick' => $sickDays,
-                'left' => (float) $yearData['vacationBalance'],
-                'entitlement' => (float) $yearData['vacationEntitlement'],
             ],
+            'account' => $yearData,
             'period' => [
                 'prev' => $this->generateUrl('holiday_absence', ['year' => $year - 1, 'user' => $userParam]),
                 'next' => $this->generateUrl('holiday_absence', ['year' => $year + 1, 'user' => $userParam]),
                 'today' => $year === $currentYear ? null : $this->generateUrl('holiday_absence', ['year' => $currentYear, 'user' => $userParam]),
             ],
         ]);
+    }
+
+    // Picker to switch to another user's absences; null without any right on others.
+    private function createUserForm(User $user, int $year): ?FormInterface
+    {
+        if (!$this->isGranted('hours_other_profile') && !$this->isGranted('view_other_absence') && !$this->isGranted('edit_other_absence')) {
+            return null;
+        }
+
+        $form = $this->createFormForGetRequest(FormType::class, ['user' => $user], [
+            'action' => $this->generateUrl('holiday_absence', ['year' => $year]),
+            'csrf_protection' => false,
+        ]);
+        $form->add('user', UserType::class, ['label' => false, 'required' => true]);
+
+        return $form;
+    }
+
+    /**
+     * Data for kit.update_hint: the installed version (composer.json) and the setting.
+     *
+     * @return array{version: ?string, enabled: bool}
+     */
+    private function updateHint(): array
+    {
+        return [
+            'version' => $this->plugins->getPlugin('HolidayBundle')?->getMetadata()->getVersion(),
+            'enabled' => $this->configuration->isUpdateCheck(),
+        ];
     }
 
     #[Route(path: '/absence/create', name: 'holiday_absence_create', methods: ['GET', 'POST'])]
@@ -366,6 +392,7 @@ class AbsenceController extends AbstractController
 
     /** @deprecated single-row form of holiday_absence_bulk_approve, kept for existing links */
     #[Route(path: '/absence/{id}/approve', name: 'holiday_absence_approve', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('absence')]
     public function approve(Request $request, Absence $absence): Response
     {
         $request->request->set('ids', [$absence->getId()]);
@@ -375,6 +402,7 @@ class AbsenceController extends AbstractController
 
     /** @deprecated single-row form of holiday_absence_bulk_reject, kept for existing links */
     #[Route(path: '/absence/{id}/reject', name: 'holiday_absence_reject', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('absence')]
     public function reject(Request $request, Absence $absence): Response
     {
         $request->request->set('ids', [$absence->getId()]);
@@ -418,7 +446,7 @@ class AbsenceController extends AbstractController
     {
         $user = $this->getTargetUser($request, $this->userRepository);
         $absences = $this->absenceRepository->findByUserAndYear($user, $year);
-        $csv = $this->excelExporter->exportCsv($user, $absences);
+        $csv = $this->excelExporter->exportCsv($user, $absences, $year);
 
         return new Response($csv, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',
@@ -593,6 +621,7 @@ class AbsenceController extends AbstractController
             'holiday.error.end_before_start', 'holiday.error.range_too_long' => 'endDate',
             'holiday.error.invalid_duration' => 'duration',
             'holiday.error.comment_required' => 'comment',
+            'holiday.error.half_day_not_allowed' => 'halfDay',
             default => null,
         };
         $error = new FormError($this->translator->trans($key, [], 'flashmessages'));

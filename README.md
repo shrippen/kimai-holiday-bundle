@@ -64,6 +64,8 @@ Public-holiday **Import** fetches an ICS calendar over HTTPS (Germany: [ics.tool
 bin/console kimai:bundle:holiday:sync-ics
 ```
 
+A calendar that fails does not stop the others; the command names the failed groups and exits with code 1.
+
 Schedule that on the **host** if you want automatic updates (the official image has no cron).
 
 3. Assign permissions under **System → Roles** (section *Working Hours & Holidays*).

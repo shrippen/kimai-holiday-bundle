@@ -91,6 +91,46 @@ class HolidayImporter
      */
     public function sync(PublicHolidayGroup $group): int
     {
+        return $this->applyHolidays($group, $this->loadSubscription($group));
+    }
+
+    /**
+     * Sync all groups that have an ICS subscription configured.
+     * A feed that fails to load is reported and does not stop the other groups.
+     *
+     * @return array{groups: int, holidays: int, errors: list<array{group: string, error: string}>}
+     */
+    public function syncAll(): array
+    {
+        $groups = 0;
+        $holidays = 0;
+        $errors = [];
+
+        foreach ($this->groupRepository->findAllOrdered() as $group) {
+            if ($group->getIcsUrl() === null || $group->getIcsUrl() === '') {
+                continue;
+            }
+
+            // Only loading is caught: database errors while saving must surface.
+            try {
+                $loaded = $this->loadSubscription($group);
+            } catch (\InvalidArgumentException|\RuntimeException $e) {
+                $errors[] = ['group' => $group->getName(), 'error' => $e->getMessage()];
+                continue;
+            }
+
+            $holidays += $this->applyHolidays($group, $loaded);
+            ++$groups;
+        }
+
+        return ['groups' => $groups, 'holidays' => $holidays, 'errors' => $errors];
+    }
+
+    /**
+     * @return list<array{date: string, name: string}> the holidays of the group's stored ICS URL
+     */
+    private function loadSubscription(PublicHolidayGroup $group): array
+    {
         $url = $group->getIcsUrl();
         if ($url === null || $url === '') {
             throw new \InvalidArgumentException('holiday.error.ics_no_subscription');
@@ -98,28 +138,7 @@ class HolidayImporter
 
         $fromYear = $group->getIcsFromYear() ?? (int) date('Y');
 
-        return $this->applyHolidays($group, $this->loadHolidays($url, $fromYear));
-    }
-
-    /**
-     * Sync all groups that have an ICS subscription configured.
-     *
-     * @return array{groups: int, holidays: int}
-     */
-    public function syncAll(): array
-    {
-        $groups = 0;
-        $holidays = 0;
-
-        foreach ($this->groupRepository->findAllOrdered() as $group) {
-            if ($group->getIcsUrl() === null || $group->getIcsUrl() === '') {
-                continue;
-            }
-            $holidays += $this->sync($group);
-            ++$groups;
-        }
-
-        return ['groups' => $groups, 'holidays' => $holidays];
+        return $this->loadHolidays($url, $fromYear);
     }
 
     /**

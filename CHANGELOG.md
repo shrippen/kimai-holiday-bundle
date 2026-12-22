@@ -44,7 +44,7 @@ Hours now add up the same everywhere, absences are handled in Kimai's own dialog
 - API: sickness can no longer be requested again and stays approved.
 - If you booked leftover vacation by hand, balance those bookings before you switch on the carry-over, or it counts twice.
 - The CSV columns changed: scripts that read the file need an update.
-- If you override translations or templates: all text keys now start with `holiday.`, and two template overrides are gone.
+- If you override translations or templates: all text keys now start with `holiday.`, and the override of `user/contract.html.twig` is gone.
 
 All changes: https://github.com/shrippen/kimai-holiday-bundle/compare/v1.0.0...v1.1.0
 
@@ -86,7 +86,7 @@ Stunden stimmen jetzt überall überein, Abwesenheiten bearbeitest du in Kimais 
 - API: Krankmeldungen lassen sich nicht erneut beantragen und bleiben genehmigt.
 - Hast du Resturlaub von Hand gebucht, gleiche diese Buchungen aus, bevor du den Übertrag einschaltest, sonst zählt er doppelt.
 - Die CSV-Spalten haben sich geändert: Skripte, die die Datei lesen, brauchen eine Anpassung.
-- Wer Texte oder Vorlagen überschreibt: Alle Textschlüssel beginnen jetzt mit `holiday.`, zwei Vorlagen-Überschreibungen sind weg.
+- Wer Texte oder Vorlagen überschreibt: Alle Textschlüssel beginnen jetzt mit `holiday.`, die Überschreibung von `user/contract.html.twig` ist weg.
 
 Alle Änderungen: https://github.com/shrippen/kimai-holiday-bundle/compare/v1.0.0...v1.1.0
 

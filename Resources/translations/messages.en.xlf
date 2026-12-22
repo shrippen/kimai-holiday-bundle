@@ -691,6 +691,14 @@ Action: requested</target>
         <source>holiday.pdf_month</source>
         <target>Month PDF %month%</target>
       </trans-unit>
+      <trans-unit id="h190" resname="holiday.report.delta">
+        <source>holiday.report.delta</source>
+        <target>Difference</target>
+      </trans-unit>
+      <trans-unit id="h191" resname="holiday.report.note">
+        <source>holiday.report.note</source>
+        <target>Note</target>
+      </trans-unit>
       <trans-unit id="h172" resname="holiday.absence.undo.expired">
         <source>holiday.absence.undo.expired</source>
         <target>Undo is no longer possible: it only works for 15 minutes, in the same session and for your own action.</target>

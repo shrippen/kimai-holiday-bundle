@@ -105,7 +105,6 @@ exports.
 - The plugin's own month lock (table, service, two addresses) has no page; Kimai's
   approval lock is the one in use (`AUDIT.md`, finding 6).
 - Creating and changing an absence repeat the same steps (`AUDIT.md`, finding 7).
-- Two names state the wrong format: the "Excel" export writes CSV, the "PDF" export
-  HTML (`AUDIT.md`, finding 8).
+- A name states the wrong format: the "Excel" export writes CSV (`AUDIT.md`, finding 8).
 - Small copies: the list of rights for administrators, the help address, the mark of
   a public holiday taken from an unrelated subscriber (`AUDIT.md`, finding 9).

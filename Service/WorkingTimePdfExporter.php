@@ -3,10 +3,43 @@
 namespace KimaiPlugin\HolidayBundle\Service;
 
 use App\Entity\User;
+use App\Pdf\HtmlToPdfConverter;
+use App\Pdf\PdfContext;
+use App\Pdf\PdfRendererTrait;
+use Symfony\Component\HttpFoundation\Response;
+use Twig\Environment;
 
+/**
+ * The month report of the working times as a PDF, built like Kimai's own PDF exports.
+ */
 class WorkingTimePdfExporter
 {
+    use PdfRendererTrait;
+
+    public function __construct(
+        private readonly Environment $twig,
+        private readonly HtmlToPdfConverter $converter,
+    ) {
+    }
+
     /**
+     * @param array<string, mixed> $yearData from WorkingTimeCalculator::calculateYear
+     */
+    public function renderPdf(User $user, array $yearData, int $month): Response
+    {
+        $context = new PdfContext();
+        $context->setOption('filename', sprintf('working-times-%d-%02d', $yearData['year'], $month));
+        $content = $this->converter->convertToPdf($this->renderHtml($user, $yearData, $month), $context->getOptions());
+
+        // shown in the browser's viewer, not saved right away
+        $this->setDispositionInline(true);
+
+        return $this->createPdfResponse($content, $context);
+    }
+
+    /**
+     * The page the PDF is made of, in the language of the request.
+     *
      * @param array<string, mixed> $yearData from WorkingTimeCalculator::calculateYear
      */
     public function renderHtml(User $user, array $yearData, int $month): string
@@ -16,57 +49,10 @@ class WorkingTimePdfExporter
             throw new \InvalidArgumentException('Invalid month');
         }
 
-        $rows = '';
-        foreach ($monthData['days'] as $day) {
-            $marker = $day['marker'] ? ' *' : '';
-            $rows .= sprintf(
-                '<tr><td>%s%s</td><td>%s</td><td>%s</td><td>%s</td></tr>',
-                htmlspecialchars($day['date']),
-                $marker,
-                $this->formatDuration($day['expected']),
-                $this->formatDuration($day['actual']),
-                $this->formatDuration($day['delta'], true)
-            );
-        }
-
-        return sprintf(
-            '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Working times %s %d-%02d</title>
-            <style>body{font-family:DejaVu Sans,sans-serif;font-size:12px}table{border-collapse:collapse;width:100%%}
-            th,td{border:1px solid #ccc;padding:4px;text-align:right}th:first-child,td:first-child{text-align:left}
-            h1{font-size:18px}</style></head><body>
-            <h1>Working times — %s — %d-%02d</h1>
-            <p>Expected: %s | Actual: %s | Delta: %s</p>
-            <table><thead><tr><th>Date</th><th>Expected</th><th>Actual</th><th>Delta</th></tr></thead>
-            <tbody>%s</tbody></table>
-            <p style="margin-top:16px;font-size:10px">* marks public holidays or absences. Generated %s.</p>
-            </body></html>',
-            htmlspecialchars($user->getDisplayName()),
-            $yearData['year'],
-            $month,
-            htmlspecialchars($user->getDisplayName()),
-            $yearData['year'],
-            $month,
-            $this->formatDuration($monthData['expected']),
-            $this->formatDuration($monthData['actual']),
-            $this->formatDuration($monthData['delta'], true),
-            $rows,
-            (new \DateTimeImmutable())->format('Y-m-d H:i')
-        );
-    }
-
-    private function formatDuration(int $seconds, bool $signed = false): string
-    {
-        $sign = '';
-        if ($signed && $seconds < 0) {
-            $sign = '-';
-            $seconds = abs($seconds);
-        } elseif ($signed && $seconds > 0) {
-            $sign = '+';
-        }
-
-        $h = intdiv($seconds, 3600);
-        $m = intdiv($seconds % 3600, 60);
-
-        return sprintf('%s%d:%02d', $sign, $h, $m);
+        return $this->twig->render('@Holiday/contract/month_pdf.html.twig', [
+            'user' => $user,
+            'year' => $yearData['year'],
+            'month' => $monthData,
+        ]);
     }
 }

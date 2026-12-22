@@ -86,5 +86,5 @@ und UI-Inventar. Kit-Version siehe `Resources/views/_kit/VERSION`.
 
 ## Offen / bewusst nicht umgesetzt
 - [ ] Radio-Buttons „Art“ zeigen im horizontalen Kimai-Formular an jeder Option ein Pflicht-Sternchen – Kimai-Theme-Verhalten, nicht plugin-spezifisch
-- [ ] Monats-PDF selbst (HTML-Ausgabe mit festen Formaten/Texten) – Leitfaden gilt nicht für PDFs
+- [x] Monats-PDF selbst: echte PDF-Datei in Sprache und Formaten des Nutzers
 - [ ] Monatsansicht der Abwesenheitsliste – Urlaubskonto und Export sind jahresbezogen, Monat brächte keinen Mehrwert

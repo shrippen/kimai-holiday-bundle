@@ -691,6 +691,14 @@ Aktion: beantragt</target>
         <source>holiday.pdf_month</source>
         <target>Monats-PDF %month%</target>
       </trans-unit>
+      <trans-unit id="h190" resname="holiday.report.delta">
+        <source>holiday.report.delta</source>
+        <target>Differenz</target>
+      </trans-unit>
+      <trans-unit id="h191" resname="holiday.report.note">
+        <source>holiday.report.note</source>
+        <target>Anmerkung</target>
+      </trans-unit>
       <trans-unit id="h172" resname="holiday.absence.undo.expired">
         <source>holiday.absence.undo.expired</source>
         <target>Rückgängig ist nicht mehr möglich: Das geht nur 15 Minuten lang, in derselben Sitzung und nur für die eigene Aktion.</target>

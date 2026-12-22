@@ -108,6 +108,9 @@ is shown after the import.
 **Employment contract → Working times**, absence menu (umbrella icon) next to the user picker → **Manual booking**, adds working time or vacation days to a user's balance. Bookings
 cannot be edited; book the opposite amount to correct a mistake. The same menu opens the month PDFs.
 
+A month PDF lists target hours, hours worked and difference of the month and of each day, with the public holiday or
+kind of absence of a day. It is in the language of the page; dates and durations follow your Kimai format.
+
 ## User interface
 
 The plugin pages follow the shared UI guidelines and kit for Kimai plugins

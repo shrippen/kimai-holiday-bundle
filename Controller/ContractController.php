@@ -94,12 +94,8 @@ class ContractController extends AbstractController
         $this->assertValidMonth($month);
         $user = $this->getTargetUser($request, $this->userRepository);
         $yearData = $this->calculator->calculateYear($user, $year);
-        $html = $this->pdfExporter->renderHtml($user, $yearData, $month);
 
-        return new Response($html, 200, [
-            'Content-Type' => 'text/html; charset=UTF-8',
-            'Content-Disposition' => sprintf('inline; filename="working-times-%d-%02d.html"', $year, $month),
-        ]);
+        return $this->pdfExporter->renderPdf($user, $yearData, $month);
     }
 
     private function assertValidMonth(int $month): void

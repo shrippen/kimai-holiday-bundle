@@ -89,6 +89,11 @@ check "/en/holiday/absence/ics" 200
 # Without the session: the API wants a token, an unknown ICS token finds nothing.
 JAR="$(mktemp)"
 check "/api/holiday/absences/types" 401
+for method in PATCH DELETE; do
+    code="$(curl -s -o /dev/null -w '%{http_code}' -X "$method" "$BASE/api/holiday/absences/1")"
+    test "$code" = 401 || fail "$method /api/holiday/absences/1: HTTP $code, expected 401"
+    echo "ok $method /api/holiday/absences/{id} refused"
+done
 check "/holiday/ics/$(printf '%048d' 0).ics" 404
 
 if grep -E 'CRITICAL|PHP (Fatal|Warning)' "$LOG"; then

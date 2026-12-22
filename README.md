@@ -148,12 +148,16 @@ The personal **ICS calendar link** is a secret of its owner: it is created when 
 
 - `GET /api/holiday/absences?year=2026`
 - `POST /api/holiday/absences` — JSON: `type`, `startDate`, `endDate`, `halfDay`, `comment`
+- `PATCH /api/holiday/absences/{id}` — only the sent fields of `POST` change, the owner stays; `null` clears `duration` or `comment`
+- `DELETE /api/holiday/absences/{id}` — **204**
 - `POST /api/holiday/absences/{id}/approve|reject|request`
 - `GET /api/holiday/absences/types`
 - `GET /api/holiday/public-holidays?year=2026`
 - `GET /api/holiday/public-holidays/calendar`
 
-Dates must use `YYYY-MM-DD`. Invalid input (unknown type, bad date, end before start, more than one year, `duration` outside 0–86400 seconds, overlap with an existing absence) and approve/reject of an absence that is not `requested` return **400** with a `message`.
+`PATCH` and `DELETE` follow the rules of the edit and delete pages: same permissions, no change in locked months, and an edited absence has to be approved again (types without approval stay approved).
+
+Dates must use `YYYY-MM-DD`. Invalid input (unknown type, bad date, `halfDay` not a boolean, end before start, more than one year, `duration` outside 0–86400 seconds, overlap with an existing absence) and approve/reject of an absence that is not `requested` return **400** with a `message`.
 
 ## Absence timesheets
 

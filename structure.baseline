@@ -2,7 +2,6 @@
 # never grow; a raised or new entry needs its reason in the PR. Rewrite with --update.
 # Lines: exclude<TAB>glob | path<TAB>function or - for the file<TAB>metric=value ...
 exclude	Resources/views/_kit/*
-API/AbsenceApiController.php	AbsenceApiController::create	ccn=17
 Controller/AbsenceCalendarController.php	AbsenceCalendarController::renderCalendar	ccn=24 length=149
 Controller/AbsenceController.php	AbsenceController::index	ccn=18 length=105
 DependencyInjection/HolidayExtension.php	HolidayExtension::prepend	length=90

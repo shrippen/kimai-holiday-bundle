@@ -20,3 +20,4 @@ require __DIR__ . '/WorkContract.php';
 require __DIR__ . '/CalculationTestCase.php';
 require __DIR__ . '/TestKernel.php';
 require __DIR__ . '/DatabaseTestCase.php';
+require __DIR__ . '/ApiTestCase.php';

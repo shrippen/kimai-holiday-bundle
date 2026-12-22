@@ -7,7 +7,7 @@ use KimaiPlugin\HolidayBundle\Entity\Absence;
 use Symfony\Bundle\SecurityBundle\Security;
 
 /**
- * Permission rules for absences, shared by controllers and page/row action subscribers.
+ * Permission rules for absences, shared by controllers, API and page/row action subscribers.
  *
  * "Other user" permissions only apply to users the current user may access by Kimai's own rule
  * (access_user: view_all_data, or team lead of one of the user's teams).
@@ -32,6 +32,24 @@ final class AbsencePermissions
         }
 
         return $user === $this->getCurrentUser() || $this->security->isGranted('access_user', $user);
+    }
+
+    /**
+     * Whether absences of other users may be listed at all; which ones says canAccessUser(). Used by the API:
+     * the pages also accept hours_other_profile or edit_other_absence.
+     */
+    public function canListOthers(): bool
+    {
+        return $this->security->isGranted('view_other_absence');
+    }
+
+    /**
+     * Whether absences may be created for other users at all; for whom says canAccessUser(). Used by the API:
+     * it accepts approval_other_absence, the absence page wants edit_other_absence (canEditFor()).
+     */
+    public function canCreateForOthers(): bool
+    {
+        return $this->security->isGranted('approval_other_absence') || $this->security->isGranted('edit_other_absence');
     }
 
     public function canEditFor(?User $user): bool

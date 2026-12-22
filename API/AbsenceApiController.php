@@ -9,6 +9,7 @@ use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use KimaiPlugin\HolidayBundle\Repository\AbsenceRepository;
 use KimaiPlugin\HolidayBundle\Repository\PublicHolidayRepository;
 use KimaiPlugin\HolidayBundle\Service\AbsenceApprovalService;
+use KimaiPlugin\HolidayBundle\Service\AbsencePermissions;
 use KimaiPlugin\HolidayBundle\Service\UserWorkContract;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -23,6 +24,7 @@ class AbsenceApiController extends AbstractController
     public function __construct(
         private readonly AbsenceRepository $absenceRepository,
         private readonly AbsenceApprovalService $approvalService,
+        private readonly AbsencePermissions $permissions,
         private readonly UserRepository $userRepository,
         private readonly UserWorkContract $userWorkContract,
         private readonly PublicHolidayRepository $publicHolidayRepository,
@@ -57,7 +59,7 @@ class AbsenceApiController extends AbstractController
         $user = $current;
 
         if ($userId > 0 && $userId !== $current->getId()) {
-            if (!$this->isGranted('view_other_absence')) {
+            if (!$this->permissions->canListOthers()) {
                 throw $this->createAccessDeniedException();
             }
             $user = $this->userRepository->find($userId);
@@ -73,6 +75,7 @@ class AbsenceApiController extends AbstractController
     }
 
     #[Route(path: '/absences', name: 'api_holiday_absences_create', methods: ['POST'])]
+    // Also gates creating for others; the absence page does not ask for it there.
     #[IsGranted('edit_own_absence')]
     public function create(Request $request): JsonResponse
     {
@@ -85,7 +88,7 @@ class AbsenceApiController extends AbstractController
 
         $user = $current;
         if (!empty($data['user']) && (int) $data['user'] !== $current->getId()) {
-            if (!$this->isGranted('approval_other_absence') && !$this->isGranted('edit_other_absence')) {
+            if (!$this->permissions->canCreateForOthers()) {
                 throw $this->createAccessDeniedException();
             }
             $user = $this->userRepository->find((int) $data['user']);
@@ -140,10 +143,12 @@ class AbsenceApiController extends AbstractController
         return $this->json($this->serializeAbsence($absence), 201);
     }
 
+    // request, approve and reject: no "absence" gate, unlike the approve and reject pages.
+    // request takes any status from an editor; the page only undoes an approver's own decision.
     #[Route(path: '/absences/{id}/request', name: 'api_holiday_absence_request', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function requestApproval(Absence $absence): JsonResponse
     {
-        $this->assertOwnOrEdit($absence);
+        $this->assertCanEdit($absence);
 
         try {
             $this->approvalService->request($absence);
@@ -212,42 +217,23 @@ class AbsenceApiController extends AbstractController
         return $this->publicHolidays($request);
     }
 
-    private function assertOwnOrEdit(Absence $absence): void
+    private function assertCanEdit(Absence $absence): void
     {
-        if ($absence->getUser() === $this->getUser() && $this->isGranted('edit_own_absence')) {
-            return;
+        if (!$this->permissions->canEdit($absence)) {
+            throw $this->createAccessDeniedException();
         }
-        if ($absence->getUser() !== $this->getUser() && $this->isGranted('edit_other_absence') && $this->canAccessUser($absence->getUser())) {
-            return;
-        }
-
-        throw $this->createAccessDeniedException();
     }
 
     private function assertCanApprove(Absence $absence): void
     {
-        $own = $absence->getUser() === $this->getUser();
-        if ($own && $this->isGranted('approve_own_absence')) {
-            return;
+        if (!$this->permissions->canApprove($absence)) {
+            throw $this->createAccessDeniedException();
         }
-        if (!$own && $this->isGranted('approve_other_absence') && $this->canAccessUser($absence->getUser())) {
-            return;
-        }
-
-        throw $this->createAccessDeniedException();
-    }
-
-    /**
-     * Same scope as the web UI: Kimai's "access_user" rule (view_all_data or team lead of the user).
-     */
-    private function canAccessUser(?User $user): bool
-    {
-        return $user !== null && ($user === $this->getUser() || $this->isGranted('access_user', $user));
     }
 
     private function assertCanAccessUser(User $user): void
     {
-        if (!$this->canAccessUser($user)) {
+        if (!$this->permissions->canAccessUser($user)) {
             throw $this->createAccessDeniedException();
         }
     }

@@ -68,9 +68,9 @@
     ]) }}
     {% if account.vacationExpired > 0 %}
         {% set carry_note = 'holiday.carry_over.expired' %}
-    {% elseif account.vacationCarriedUntil %}
+    {% elseif account.vacationCarriedUntil and account.vacationCarriedUntil|date('Y-m-d') >= 'now'|date('Y-m-d') %}
         {% set carry_note = 'holiday.carry_over.until' %}
-    {% elseif account.vacationCarried > 0 %}
+    {% elseif account.vacationCarried > 0 %}{# no deadline, or all taken in time #}
         {% set carry_note = 'holiday.carry_over.kept' %}
     {% endif %}
     {% if carry_note is defined %}

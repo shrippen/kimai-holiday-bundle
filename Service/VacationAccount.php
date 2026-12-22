@@ -40,10 +40,11 @@ class VacationAccount
         $carried = $this->carriedInto($user, $year);
         $until = $carried > 0 ? $this->deadline($year) : null;
 
-        // Days taken up to the deadline use carried days first; the rest of them expires
+        // Days taken or booked off up to the deadline use carried days first; the rest of them expires
         $expired = 0.0;
         if ($until !== null && $today->format('Y-m-d') > $until->format('Y-m-d')) {
-            $expired = max(0.0, $carried - $this->countVacation($absences, $year, $until));
+            $bookedOff = max(0.0, -$this->bookings->sumHolidayDaysInYear($user, $year, $until));
+            $expired = max(0.0, $carried - $this->countVacation($absences, $year, $until) - $bookedOff);
         }
 
         $used = $this->countVacation($absences, $year);

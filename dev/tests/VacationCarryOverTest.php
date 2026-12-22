@@ -128,9 +128,40 @@ final class VacationCarryOverTest extends DatabaseTestCase
     public function testBookedDaysMoveToo(): void
     {
         $this->set(self::FROM_YEAR, '2026');
-        $this->store((new ManualBooking())->setUser($this->user)->setKind(ManualBookingKind::HOLIDAY)->setAmountDays(2)->setBookingDate(new \DateTimeImmutable('2026-05-01'))->setComment('Bonus'));
+        $this->book(2, '2026-05-01');
 
         self::assertSame([62.0, 32.0, 0.0], $this->account(2027, '2027-01-15'));
+    }
+
+    /** Days paid out before the deadline are carried ones: they must not expire on top. */
+    public function testDeductionBeforeDeadline(): void
+    {
+        $this->set(self::FROM_YEAR, '2026');
+        $this->vacation('2026-03-02', '2026-03-05');
+        $this->book(-10, '2027-01-15');
+
+        self::assertSame([46.0, 26.0, 0.0], $this->account(2027, '2027-03-31'));
+        self::assertSame([30.0, 26.0, 16.0], $this->account(2027, '2027-04-01'));
+    }
+
+    /** Leftover days booked by hand and taken back again change nothing. */
+    public function testReversedBooking(): void
+    {
+        $this->set(self::FROM_YEAR, '2026');
+        $this->vacation('2026-03-02', '2026-03-05');
+        $this->book(26, '2027-01-04');
+        $this->book(-26, '2027-01-15');
+
+        self::assertSame([30.0, 26.0, 26.0], $this->account(2027, '2027-04-01'));
+    }
+
+    public function testDeductionAfterDeadline(): void
+    {
+        $this->set(self::FROM_YEAR, '2026');
+        $this->vacation('2026-03-02', '2026-03-05');
+        $this->book(-10, '2027-04-01');
+
+        self::assertSame([20.0, 26.0, 26.0], $this->account(2027, '2027-04-01'));
     }
 
     public function testPartialYearOfContract(): void
@@ -178,6 +209,16 @@ final class VacationCarryOverTest extends DatabaseTestCase
     private function set(string $key, string $value): void
     {
         $this->settings->set($key, $value);
+    }
+
+    private function book(float $days, string $date): void
+    {
+        $this->store((new ManualBooking())
+            ->setUser($this->user)
+            ->setKind(ManualBookingKind::HOLIDAY)
+            ->setAmountDays($days)
+            ->setBookingDate(new \DateTimeImmutable($date))
+            ->setComment('Correction'));
     }
 
     private function vacation(string $start, string $end): void

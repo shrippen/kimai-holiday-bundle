@@ -3,6 +3,7 @@
 namespace KimaiPlugin\HolidayBundle\Service;
 
 use App\Entity\User;
+use App\Security\RolePermissionManager;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use Symfony\Bundle\SecurityBundle\Security;
 
@@ -14,8 +15,10 @@ use Symfony\Bundle\SecurityBundle\Security;
  */
 final class AbsencePermissions
 {
-    public function __construct(private readonly Security $security)
-    {
+    public function __construct(
+        private readonly Security $security,
+        private readonly RolePermissionManager $rolePermissions,
+    ) {
     }
 
     public function getCurrentUser(): ?User
@@ -47,6 +50,26 @@ final class AbsencePermissions
     public function canApproveFor(?User $user): bool
     {
         return $this->check($user, 'approve_own_absence', 'approve_other_absence');
+    }
+
+    /**
+     * The team leads of the user who may approve their absences; not the user, not disabled ones.
+     *
+     * @return list<User>
+     */
+    public function findApprovingLeads(User $user): array
+    {
+        $leads = [];
+        foreach ($user->getTeams() as $team) {
+            foreach ($team->getTeamleads() as $lead) {
+                if ($lead === $user || !$lead->isEnabled() || !$this->rolePermissions->hasRolePermission($lead, 'approve_other_absence')) {
+                    continue;
+                }
+                $leads[(int) $lead->getId()] = $lead;
+            }
+        }
+
+        return array_values($leads);
     }
 
     public function canApprove(Absence $absence): bool

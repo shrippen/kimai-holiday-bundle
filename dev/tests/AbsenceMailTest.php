@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace KimaiPlugin\HolidayBundle\Tests;
 
 use App\Configuration\LocaleService;
+use App\Entity\Team;
 use App\Entity\User;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use KimaiPlugin\HolidayBundle\Service\AbsenceNotifier;
+use KimaiPlugin\HolidayBundle\Service\AbsencePermissions;
 use Psr\Log\NullLogger;
 use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\MailerInterface;
@@ -65,6 +67,50 @@ final class AbsenceMailTest extends DatabaseTestCase implements MailerInterface
         $this->assertMail(1, 'mail-boss', 'Absence requested', ['Type: Vacation', 'From: 22/12/2026', 'To: 04/01/2027'], $this->url('en', '?user=' . $this->employee->getId()));
     }
 
+    public function testLeadsGetRequestWithoutSupervisor(): void
+    {
+        $this->employee->setSupervisor(null);
+        $lead = $this->lead('mail-lead');
+        $this->team($lead, $this->lead('mail-second'));
+        // The same lead in a second team gets one mail
+        $this->team($lead);
+
+        self::assertSame(['mail-employee', 'mail-lead', 'mail-second'], $this->requestRecipients());
+        $this->assertMail(1, 'mail-lead', 'Absence requested', ['Type: Vacation'], $this->url('en', '?user=' . $this->employee->getId()));
+    }
+
+    public function testLeadsGetNoRequestWithSupervisor(): void
+    {
+        $this->team($this->lead('mail-lead'));
+
+        self::assertSame(['mail-employee', 'mail-boss'], $this->requestRecipients());
+    }
+
+    public function testOnlyApprovingLeadsGetRequest(): void
+    {
+        $this->employee->setSupervisor(null);
+        // Not allowed to approve, disabled, lead of another team
+        $disabled = $this->lead('mail-disabled');
+        $disabled->setEnabled(false);
+        $this->team($this->lead('mail-plain', User::ROLE_USER), $disabled);
+        $other = new Team('mail-other');
+        $other->addTeamlead($this->lead('mail-other'));
+        $this->store($other);
+
+        self::assertSame(['mail-employee'], $this->requestRecipients());
+    }
+
+    /** Leading the own team does not make somebody the approver of their own request. */
+    public function testOwnLeadGetsNoSecondMail(): void
+    {
+        $this->employee->setSupervisor(null);
+        $this->employee->addRole(User::ROLE_TEAMLEAD);
+        $this->employee->setEnabled(true);
+        $this->team($this->employee);
+
+        self::assertSame(['mail-employee'], $this->requestRecipients());
+    }
+
     public function testApprovedMail(): void
     {
         $this->notifier()->notifyApproved($this->absence());
@@ -107,7 +153,35 @@ final class AbsenceMailTest extends DatabaseTestCase implements MailerInterface
             $this->service('translator'),
             $this->service('router'),
             $this->service(LocaleService::class),
+            $this->service(AbsencePermissions::class),
         );
+    }
+
+    /** @return list<string> user names in the order of the mails */
+    private function requestRecipients(): array
+    {
+        $this->notifier()->notifyRequested($this->absence());
+
+        return array_map(static fn (Email $mail): string => strstr($mail->getTo()[0]->getAddress(), '@', true) ?: '', $this->mails);
+    }
+
+    private function lead(string $name, string $role = User::ROLE_TEAMLEAD): User
+    {
+        $lead = $this->createUser($name);
+        $lead->setEnabled(true);
+        $lead->addRole($role);
+        $this->store($lead);
+
+        return $lead;
+    }
+
+    /** A team of the employee. */
+    private function team(User ...$leads): void
+    {
+        $team = new Team('mail-team-' . $leads[0]->getUserIdentifier() . \count($leads));
+        $team->addUser($this->employee);
+        array_map($team->addTeamlead(...), $leads);
+        $this->store($this->employee, $team);
     }
 
     private function absence(): Absence

@@ -20,6 +20,7 @@ class AbsenceNotifier
         private readonly TranslatorInterface $translator,
         private readonly UrlGeneratorInterface $urlGenerator,
         private readonly LocaleService $localeService,
+        private readonly AbsencePermissions $permissions,
     ) {
     }
 
@@ -32,7 +33,10 @@ class AbsenceNotifier
 
         $supervisor = method_exists($user, 'getSupervisor') ? $user->getSupervisor() : null;
 
-        $this->notify($absence, 'holiday.mail.requested', $user, $supervisor);
+        // Without a supervisor the approving team leads are told, so no request is left lying
+        $deciders = $supervisor !== null ? [$supervisor] : $this->permissions->findApprovingLeads($user);
+
+        $this->notify($absence, 'holiday.mail.requested', $user, ...$deciders);
     }
 
     public function notifyApproved(Absence $absence): void

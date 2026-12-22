@@ -40,7 +40,7 @@ times, bookings and public holidays are tested only in part.
 - Per-user ICS calendar feed (public holidays + approved absences) for Outlook / Google / Apple
 - Public holiday groups, manual entry and editing, ICS import (curated calendars + custom ICS URL) and sync
 - Absences & public holidays on the Kimai calendar
-- Absence calendar team report (year or month, requested vs. approved) + CSV export
+- Absence calendar team report (year or month, requested vs. approved); CSV export of a person's year on the absence page
 - System settings: calculation modes (compensate vs reduce), comment required, workday timesheet restriction, auto absence timesheets, update check
 - REST API under `/api/holiday/...`
 

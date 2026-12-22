@@ -20,7 +20,8 @@ reject, with the vacation balance. The API has its own tests (`dev/tests/ApiPerm
 `ROLE_SUPER_ADMIN`); unlike the pages, it can ask for approval again without an edit.
 
 **Not tested:** custom role permissions on the pages, undo after losing the right to approve, other Kimai
-versions, the buttons in a real browser, and rights outside absences (working times, contracts, bookings, public holidays).
+versions, the buttons in a real browser, and rights on contracts. Rights on working
+times, bookings and public holidays are tested only in part.
 
 | | |
 |---|---|

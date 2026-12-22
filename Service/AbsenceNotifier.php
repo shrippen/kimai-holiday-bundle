@@ -33,7 +33,7 @@ class AbsenceNotifier
 
         $supervisor = method_exists($user, 'getSupervisor') ? $user->getSupervisor() : null;
 
-        // Without a supervisor the approving team leads are told, so no request is left lying
+        // Without a supervisor the approving team leads are told
         $deciders = $supervisor !== null ? [$supervisor] : $this->permissions->findApprovingLeads($user);
 
         $this->notify($absence, 'holiday.mail.requested', $user, ...$deciders);

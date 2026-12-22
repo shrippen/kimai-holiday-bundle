@@ -20,7 +20,7 @@ names). Never install both.
 - Texts in `Resources/translations/*.{de,en}.xlf`, same keys in both.
 - Checks (CI, `.github/workflows/ci.yml`): structure limits (`tools/structure-check.py`), PHP syntax 8.1–8.4, `php dev/check-translations.php`,
   and `dev/ci.sh`, which installs the release zip into Kimai 2.67, runs the migrations and loads
-  the pages, API and ICS feed.
+  the pages, API and ICS feed, and runs the tests in `dev/tests`.
 - `demo/` (screenshots) and `dev/` never ship: `.gitattributes` keeps them out of the zip,
   `services.yaml` excludes them.
 

@@ -36,8 +36,8 @@ Hours now add up the same everywhere, absences are handled in Kimai's own dialog
 #### Note
 - After the update run `bin/console kimai:reload -n` and `bin/console kimai:bundle:holiday:install`: it moves the calendar links and marks generated time entries.
 - Balances of past days can change where they were wrong before, e.g. fall after half a sick day.
-- Overlapping absences saved with 1.0.0 stay and count twice: delete one of them.
-- API: `POST /api/holiday/absences` answers 400 to an unknown `type`, an unclear `halfDay` or an overlap; approving or rejecting works only on requested absences.
+- Overlapping full days saved with 1.0.0 stay and can count twice: check them and delete the extra one, after lifting the approval of its month. Two half days on one day count correctly, but can no longer be created.
+- API: `POST /api/holiday/absences` answers 400 to an unknown `type`, an unclear `halfDay`, an overlap or a date not written `YYYY-MM-DD`; approving or rejecting works only on requested absences.
 - The CSV columns changed: scripts that read the file need an update.
 - If you override translations or templates: all text keys now start with `holiday.`, and two template overrides are gone.
 
@@ -73,8 +73,8 @@ Stunden stimmen jetzt überall überein, Abwesenheiten bearbeitest du in Kimais 
 #### Hinweis
 - Nach dem Update `bin/console kimai:reload -n` und `bin/console kimai:bundle:holiday:install` ausführen: Das zieht die Kalender-Links um und kennzeichnet erzeugte Zeiteinträge.
 - Salden vergangener Tage können sich ändern, wo sie bisher falsch waren, z. B. nach einem halben Krankheitstag sinken.
-- Überschneidungen, die 1.0.0 gespeichert hat, bleiben und zählen doppelt: eine der Abwesenheiten löschen.
-- API: `POST /api/holiday/absences` antwortet mit 400 auf unbekanntes `type`, unklares `halfDay` und Überschneidungen; genehmigen und ablehnen geht nur bei beantragten Abwesenheiten.
+- Ganztägige Überschneidungen, die 1.0.0 gespeichert hat, bleiben und können doppelt zählen: prüfen und die überzählige löschen, vorher die Freigabe des Monats aufheben. Zwei halbe Tage am selben Tag zählen richtig, lassen sich aber nicht mehr neu anlegen.
+- API: `POST /api/holiday/absences` antwortet mit 400 auf unbekanntes `type`, unklares `halfDay`, Überschneidungen und jedes Datum, das nicht `JJJJ-MM-TT` ist; genehmigen und ablehnen geht nur bei beantragten Abwesenheiten.
 - Die CSV-Spalten haben sich geändert: Skripte, die die Datei lesen, brauchen eine Anpassung.
 - Wer Texte oder Vorlagen überschreibt: Alle Textschlüssel beginnen jetzt mit `holiday.`, zwei Vorlagen-Überschreibungen sind weg.
 

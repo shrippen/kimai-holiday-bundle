@@ -418,7 +418,7 @@ class AbsenceController extends AbstractController
     {
         $user = $this->getTargetUser($request, $this->userRepository);
         $absences = $this->absenceRepository->findByUserAndYear($user, $year);
-        $csv = $this->excelExporter->exportCsv($user, $absences);
+        $csv = $this->excelExporter->exportCsv($user, $absences, $year);
 
         return new Response($csv, 200, [
             'Content-Type' => 'text/csv; charset=UTF-8',

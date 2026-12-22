@@ -268,7 +268,7 @@
       </trans-unit>
       <trans-unit id="h176" resname="holiday.update_check.help">
         <source>holiday.update_check.help</source>
-        <target>Der Browser von Nutzern mit dem Recht „plugins“ ruft höchstens einmal am Tag https://shrippen.github.io/versions.json ab, ohne Parameter (nach einem Fehler beim nächsten Aufruf wieder). Bei neuerer Version zeigt die Abwesenheitsseite einen Hinweis. Es wird nichts geladen oder installiert.</target>
+        <target>Der Browser von Nutzern mit dem Recht „plugins“ ruft höchstens einmal am Tag https://shrippen.github.io/versions.json ab, ohne Parameter (ohne Verbindung beim nächsten Aufruf wieder). Bei neuerer Version zeigt die Abwesenheitsseite einen Hinweis. Es wird nichts geladen oder installiert.</target>
       </trans-unit>
       <trans-unit id="h065" resname="holiday.calculation_mode_vacation">
         <source>holiday.calculation_mode_vacation</source>

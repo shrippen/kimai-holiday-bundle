@@ -94,6 +94,7 @@ php -r '
 '
 console cache:pool:clear cache.app > /dev/null
 absences="$(curl -sf -b "$JAR" "$BASE/en/holiday/absence")"
+grep -q "Vacation left" <<< "$absences" || fail "absence page missing with the update check off"
 grep -q "data-kpu-update=\"kimai-holiday\"" <<< "$absences" && fail "update hint although switched off"
 echo "ok update check off"
 

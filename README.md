@@ -112,8 +112,8 @@ cannot be edited; book the opposite amount to correct a mistake. The same menu o
 
 If there is a newer release, the absence page shows a notice with a link to the release page.
 
-- Fetched: `https://shrippen.github.io/versions.json`, without parameters, at most once a day; if that fails, again on the
-  next visit of the page.
+- Fetched: `https://shrippen.github.io/versions.json`, without parameters, at most once a day; without a
+  connection, again on the next visit of the page.
 - Only in the browser of users with the `plugins` permission.
 - Nothing is downloaded or installed.
 - Switch it off: **System → Settings → Working Hours & Holidays → Check for updates**.

@@ -84,7 +84,7 @@ users you may access). The tiles at the top show vacation taken, vacation reques
   Both run immediately; the notice offers **Undo**, which sets the absences back to *Requested*. Undo works for
   15 minutes, only for the approver who acted, in the same browser session, and only for absences nobody changed since.
 - **… → Delete** asks for confirmation. Timesheets created for the absence are removed, exported ones are kept.
-- **Export** downloads the year as CSV (UTF-8), in your language. Columns: user, type, status, start, end (YYYY-MM-DD), days counted in that year, half day, duration in hours, comment.
+- **Export** downloads the year as CSV (UTF-8), in your language. Columns: user, type, status, start, end (YYYY-MM-DD), days counted in that year, half day, duration in hours, comment. Numbers have the decimal sign of your language.
 
 ### Personal calendar (ICS)
 

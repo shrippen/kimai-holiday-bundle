@@ -60,13 +60,23 @@ final class AbsenceExportTest extends DatabaseTestCase
         self::assertSame('2', $this->export('en', $user, [$vacation], 2027)[1][5]);
     }
 
+    public function testHalfDayInGerman(): void
+    {
+        $user = $this->createUser('anna');
+        $vacation = $this->absence($user, AbsenceType::VACATION, '2026-03-06')->setHalfDay(true);
+
+        self::assertSame('0,5', $this->export('de', $user, [$vacation], 2026)[1][5]);
+    }
+
     public function testDurationInHours(): void
     {
         $user = $this->createUser('anna');
         $other = $this->absence($user, AbsenceType::OTHER, '2026-03-06');
         $other->setDuration(9000);
 
-        self::assertSame('2.5', $this->export('de', $user, [$other], 2026)[1][7]);
+        // A German spreadsheet reads "2.5" as text and leaves it out of sums.
+        self::assertSame('2,5', $this->export('de', $user, [$other], 2026)[1][7]);
+        self::assertSame('2.5', $this->export('en', $user, [$other], 2026)[1][7]);
     }
 
     public function testFormulaProtection(): void

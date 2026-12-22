@@ -33,7 +33,7 @@ exports.
 | `EventSubscriber/` | Hooks into Kimai: menu, permissions, settings, page actions (`Actions/`), calendar sources, absences and public holidays in Kimai's working time view. |
 | `Resources/views/`, `Resources/translations/` | Templates per page; all texts, German and English, same keys. `_kit/` and `kpu.*.xlf` are the vendored Kimai plugin kit, never edited here. |
 | `HolidayBundle.php`, `DependencyInjection/`, `Resources/config/` | Registration in Kimai; the permissions per role (`HolidayExtension.php`). |
-| `dev/` | The checks of translations and of the release zip in a real Kimai. |
+| `dev/` | The checks of translations and of the release zip in a real Kimai; the tests (`dev/tests/`), run there with Kimai's PHPUnit. |
 | `demo/`, `docs/`, `scripts/`, `tools/` | Not part of the plugin zip: demo data, landing page, release and check scripts. |
 
 ## Layers
@@ -74,7 +74,7 @@ exports.
 
 | Change | Touch |
 |---|---|
-| A rule of how hours or vacation days are counted | The calculation (`Service/WorkingTimeCalculator.php`, `AbsenceWorkdayHelper.php`), a unit test |
+| A rule of how hours or vacation days are counted | The calculation (`Service/WorkingTimeCalculator.php`, `AbsenceWorkdayHelper.php`), a test in `dev/tests/` |
 | A new absence type or status | `Enum/` (a type also says whether it needs approval), the calculation, the calendar feed (`Service/UserIcsCalendarBuilder.php`), the forms and templates, texts; a status also in `Service/AbsenceApprovalService.php` |
 | A rule on who may do what | `Service/AbsencePermissions.php`; a new permission in `DependencyInjection/HolidayExtension.php` and `EventSubscriber/PermissionSectionSubscriber.php` |
 | A step in creating, approving or deleting an absence | `Service/AbsenceApprovalService.php` |
@@ -90,8 +90,7 @@ exports.
 
 - What an absence or a public holiday credits on a day is built three times, and the
   versions differ (`AUDIT.md`, finding 1).
-- The calculation has no test, and `dev/ci.sh` loads only five pages
-  (`AUDIT.md`, finding 2).
+- `dev/ci.sh` loads only five pages (`AUDIT.md`, finding 2).
 - The absence page counts requested vacation days and sick days itself, and counts
   sickness differently from the calculation (not in `AUDIT.md`).
 - The rights stand in four places; the API checks differently from the pages

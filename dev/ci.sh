@@ -4,8 +4,8 @@
 #   dev/ci.sh <kimai-dir> <HolidayBundle-x.y.z.zip>
 #
 #   zip ──► var/plugins/HolidayBundle ──► kimai:reload ──► kimai:bundle:holiday:install (migrations)
-#       ──► lint:container / twig / xliff ──► php -S: login, absences, calendar, public holidays,
-#       working times; API and ICS without credentials are refused, not 500
+#       ──► lint:container / twig / xliff ──► PHPUnit (dev/tests, database changes rolled back)
+#       ──► php -S: login, absences, calendar, public holidays, working times; API and ICS without credentials are refused, not 500
 #
 # env: DATABASE_URL, e.g. mysql://kimai:kimai@127.0.0.1:3306/kimai?charset=utf8mb4&serverVersion=10.11.0-MariaDB
 set -euo pipefail
@@ -13,6 +13,7 @@ trap 'echo "FAIL: unexpected error in line $LINENO" >&2' ERR
 
 KIMAI="$(cd "$1" && pwd)"
 ZIP="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+HERE="$(cd "$(dirname "$0")" && pwd)"
 PLUGIN="$KIMAI/var/plugins/HolidayBundle"
 PORT="${CI_PORT:-8765}"
 BASE="http://127.0.0.1:$PORT"
@@ -43,6 +44,9 @@ console lint:container
 console lint:twig "$PLUGIN/Resources/views"
 console lint:xliff "$PLUGIN/Resources/translations"
 test "$(console debug:router | grep -c 'holiday_')" -ge 20 || fail "routes missing"
+
+step "Tests"
+KIMAI_DIR="$KIMAI" APP_ENV=prod php -d memory_limit=-1 "$KIMAI/vendor/bin/phpunit" -c "$HERE/phpunit.xml"
 
 step "HTTP"
 console kimai:user:create admin admin@example.test ROLE_SUPER_ADMIN "$ADMIN_PASS"

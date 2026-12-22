@@ -161,7 +161,7 @@ class ContractController extends AbstractController
         $form = $this->createForm(ManualBookingType::class);
         $form->handleRequest($request);
 
-        // Nothing is added to a locked month, e.g. no overtime on 31 March once March is locked
+        // No booking is added to a locked month, e.g. no overtime on 31 March once March is locked
         $day = $form->get('bookingDate')->getData();
         if ($form->isSubmitted() && $day !== null && $this->monthLockService->isDateLocked($user, $day)) {
             $form->get('bookingDate')->addError(new FormError($this->translator->trans('holiday.error.month_locked', [], 'flashmessages')));

@@ -13,13 +13,7 @@ use Symfony\Component\HttpFoundation\Request;
 /**
  * Who may do what through the API: the status per role, on own absences, on those of a user in the led
  * team ("member"), outside of it ("stranger") and of a user that does not exist.
- *
- * Differences to the pages, kept as they are until the owner decides:
- * - approval_other_absence also creates for others, the page wants edit_other_absence
- * - the list of others wants view_other_absence, the page also takes hours_other_profile or edit_other_absence
- * - creating for others also wants edit_own_absence, the page does not
- * - create, request, approve and reject do not ask for "absence", the create, approve and reject pages do
- * - request takes any status from an editor, the page only undoes an own decision of an approver
+ * The rules are those of the pages.
  */
 final class ApiPermissionsTest extends ApiTestCase
 {
@@ -58,13 +52,13 @@ final class ApiPermissionsTest extends ApiTestCase
         yield 'approval_other_absence' => [[
             'grant' => 'approval_other_absence',
             'list' => [200, 403, 403, 403],
-            'create' => [201, 201, 403, 404],
+            'create' => [201, 403, 403, 403],
             'request' => [200, 403, 403],
             'approve' => [403, 403, 403],
         ]];
         yield 'hours_other_profile' => [[
             'grant' => 'hours_other_profile',
-            'list' => [200, 403, 403, 403],
+            'list' => [200, 200, 403, 404],
             'create' => [201, 403, 403, 403],
             'request' => [200, 403, 403],
             'approve' => [403, 403, 403],
@@ -72,8 +66,8 @@ final class ApiPermissionsTest extends ApiTestCase
         yield 'edit_other_absence without edit_own_absence' => [[
             'grant' => 'edit_other_absence',
             'revoke' => 'edit_own_absence',
-            'list' => [200, 403, 403, 403],
-            'create' => [403, 403, 403, 403],
+            'list' => [200, 200, 403, 404],
+            'create' => [403, 201, 403, 404],
             'request' => [403, 200, 403],
             'approve' => [403, 403, 403],
         ]];
@@ -81,9 +75,9 @@ final class ApiPermissionsTest extends ApiTestCase
             'grant' => 'approve_other_absence',
             'revoke' => 'absence',
             'list' => [403, 403, 403, 403],
-            'create' => [201, 403, 403, 403],
+            'create' => [403, 403, 403, 403],
             'request' => [200, 403, 403],
-            'approve' => [403, 200, 403],
+            'approve' => [403, 403, 403],
         ]];
     }
 
@@ -126,12 +120,40 @@ final class ApiPermissionsTest extends ApiTestCase
         self::assertSame($expected, $actual);
     }
 
+    /** Sickness needs no approval, so it cannot be requested again; everything else can. */
+    public function testRequestAgain(): void
+    {
+        $user = $this->createActors([])['self'];
+        $expected = [];
+        $actual = [];
+        foreach (AbsenceType::cases() as $month => $type) {
+            foreach ([AbsenceStatus::APPROVED, AbsenceStatus::REJECTED] as $day => $status) {
+                $id = $this->createAbsence($user, sprintf('%d-0%d-0%d', self::YEAR, $month + 1, $day + 4), $type, $status);
+                $response = $this->request(Request::METHOD_POST, self::BASE . '/' . $id . '/request', []);
+
+                $key = $type->value . ' ' . $status->value;
+                $needsApproval = !\in_array($type, [AbsenceType::SICKNESS, AbsenceType::SICKNESS_RELATIVE], true);
+                $expected[$key] = $needsApproval ? [200, AbsenceStatus::REQUESTED] : [400, $status];
+                $this->entityManager->clear();
+                $actual[$key] = [$response->getStatusCode(), $this->entityManager->find(Absence::class, $id)?->getStatus()];
+                $user = $this->entityManager->find(User::class, $user->getId());
+            }
+        }
+
+        self::assertEquals($expected, $actual);
+    }
+
     private function createRequested(User $user, string $day): int
+    {
+        return $this->createAbsence($user, $day, AbsenceType::VACATION, AbsenceStatus::REQUESTED);
+    }
+
+    private function createAbsence(User $user, string $day, AbsenceType $type, AbsenceStatus $status): int
     {
         $absence = new Absence();
         $absence->setUser($user);
-        $absence->setType(AbsenceType::VACATION);
-        $absence->setStatus(AbsenceStatus::REQUESTED);
+        $absence->setType($type);
+        $absence->setStatus($status);
         $absence->setStartDate(new \DateTimeImmutable($day));
         $absence->setEndDate(new \DateTimeImmutable($day));
         $this->store($absence);

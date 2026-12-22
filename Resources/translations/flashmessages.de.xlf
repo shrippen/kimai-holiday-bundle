@@ -90,6 +90,10 @@
         <source>holiday.error.invalid_comment</source>
         <target>Der Kommentar muss ein Text sein.</target>
       </trans-unit>
+      <trans-unit id="h023" resname="holiday.error.no_approval_needed">
+        <source>holiday.error.no_approval_needed</source>
+        <target>Diese Abwesenheitsart braucht keine Genehmigung.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

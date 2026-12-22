@@ -155,6 +155,8 @@ The personal **ICS calendar link** is a secret of its owner: it is created when 
 - `GET /api/holiday/public-holidays?year=2026`
 - `GET /api/holiday/public-holidays/calendar`
 
+Every request needs the same permissions as the matching page, e.g. `absence` to list, create, approve and reject, and `edit_other_absence` to create for another user (`user` in the JSON). `request` asks for approval again, also for an approved or rejected absence; sickness needs none and is refused with **400**.
+
 `PATCH` and `DELETE` follow the rules of the edit and delete pages: same permissions, no change in locked months, and an edited absence has to be approved again (types without approval stay approved).
 
 Dates must use `YYYY-MM-DD`. Invalid input (no known field in `PATCH`, unknown type, bad date, `halfDay` not a boolean, end before start, more than one year, `duration` outside 0–86400 seconds, overlap with an existing absence) and approve/reject of an absence that is not `requested` return **400** with a `message`.

@@ -76,8 +76,7 @@ class AbsenceApiController extends AbstractController
     }
 
     #[Route(path: '/absences', name: 'api_holiday_absences_create', methods: ['POST'])]
-    // Also gates creating for others; the absence page does not ask for it there, but for "absence".
-    #[IsGranted('edit_own_absence')]
+    #[IsGranted('absence')]
     public function create(Request $request): JsonResponse
     {
         /** @var User $current */
@@ -89,14 +88,16 @@ class AbsenceApiController extends AbstractController
 
         $user = $current;
         if (!empty($data['user']) && (int) $data['user'] !== $current->getId()) {
-            if (!$this->permissions->canCreateForOthers()) {
+            if (!$this->permissions->canEditOthers()) {
                 throw $this->createAccessDeniedException();
             }
             $user = $this->userRepository->find((int) $data['user']);
             if (!$user instanceof User) {
                 throw $this->createNotFoundException();
             }
-            $this->assertCanAccessUser($user);
+        }
+        if (!$this->permissions->canEditFor($user)) {
+            throw $this->createAccessDeniedException();
         }
 
         $absence = new Absence();
@@ -168,12 +169,15 @@ class AbsenceApiController extends AbstractController
         return new Response(null, Response::HTTP_NO_CONTENT);
     }
 
-    // request, approve and reject: no "absence" gate, unlike the approve and reject pages.
-    // request takes any status from an editor; the page only undoes an approver's own decision.
+    // Takes any status, like saving the edit page: the absence is decided again. Also like there, a type
+    // without approval (sickness) stays as it is.
     #[Route(path: '/absences/{id}/request', name: 'api_holiday_absence_request', methods: ['POST'], requirements: ['id' => '\d+'])]
     public function requestApproval(Absence $absence): JsonResponse
     {
         $this->assertCanEdit($absence);
+        if (!$absence->getType()->requiresApproval()) {
+            return $this->error('holiday.error.no_approval_needed');
+        }
 
         try {
             $this->approvalService->request($absence);
@@ -185,6 +189,7 @@ class AbsenceApiController extends AbstractController
     }
 
     #[Route(path: '/absences/{id}/approve', name: 'api_holiday_absence_approve', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('absence')]
     public function approve(Absence $absence): JsonResponse
     {
         $this->assertCanApprove($absence);
@@ -199,6 +204,7 @@ class AbsenceApiController extends AbstractController
     }
 
     #[Route(path: '/absences/{id}/reject', name: 'api_holiday_absence_reject', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('absence')]
     public function reject(Absence $absence): JsonResponse
     {
         $this->assertCanApprove($absence);

@@ -35,21 +35,20 @@ final class AbsencePermissions
     }
 
     /**
-     * Whether absences of other users may be listed at all; which ones says canAccessUser(). Used by the API:
-     * the pages also accept hours_other_profile or edit_other_absence.
+     * Whether absences of other users may be listed at all; which ones says canAccessUser().
+     * The same rights as on the pages (TargetUserTrait).
      */
     public function canListOthers(): bool
     {
-        return $this->security->isGranted('view_other_absence');
+        return $this->security->isGranted('hours_other_profile')
+            || $this->security->isGranted('view_other_absence')
+            || $this->security->isGranted('edit_other_absence');
     }
 
-    /**
-     * Whether absences may be created for other users at all; for whom says canAccessUser(). Used by the API:
-     * it accepts approval_other_absence, the absence page wants edit_other_absence (canEditFor()).
-     */
-    public function canCreateForOthers(): bool
+    /** Whether absences of other users may be created or edited at all; for whom says canEditFor(). */
+    public function canEditOthers(): bool
     {
-        return $this->security->isGranted('approval_other_absence') || $this->security->isGranted('edit_other_absence');
+        return $this->security->isGranted('edit_other_absence');
     }
 
     public function canEditFor(?User $user): bool

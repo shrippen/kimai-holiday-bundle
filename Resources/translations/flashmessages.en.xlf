@@ -90,6 +90,10 @@
         <source>holiday.error.invalid_comment</source>
         <target>The comment must be a string.</target>
       </trans-unit>
+      <trans-unit id="h023" resname="holiday.error.no_approval_needed">
+        <source>holiday.error.no_approval_needed</source>
+        <target>This absence type needs no approval.</target>
+      </trans-unit>
     </body>
   </file>
 </xliff>

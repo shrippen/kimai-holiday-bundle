@@ -56,9 +56,10 @@ class AbsenceWorkdayHelper
      * Seconds an absence covers on an applicable day: credited or taken off the target, depending on the
      * calculation mode. The one place for this rule.
      *
-     * A half public holiday covers its half first; sickness only fills up the hours already worked:
+     * A half public holiday covers its half first; sickness covers at most what is still missing after work:
      *
      *   target 8 h | half public holiday 4 h | worked 3 h | sick 1 h |
+     *   target 8 h | worked 6 h | half day sick 2 h (not 4 h) |
      */
     public function absenceSeconds(User $user, Absence $absence, \DateTimeInterface $date, int $worked): int
     {
@@ -67,13 +68,12 @@ class AbsenceWorkdayHelper
         }
 
         $target = $this->userWorkContract->getExpectedSecondsForDate($user, $date);
-        $seconds = min($absence->isHalfDay() ? intdiv($target, 2) : $target, $target - $this->holidaySeconds($user, $date));
-
+        $missing = $target - $this->holidaySeconds($user, $date);
         if (\in_array($absence->getType(), [AbsenceType::SICKNESS, AbsenceType::SICKNESS_RELATIVE], true)) {
-            return max(0, $seconds - $worked);
+            $missing = max(0, $missing - $worked);
         }
 
-        return $seconds;
+        return min($absence->isHalfDay() ? intdiv($target, 2) : $target, $missing);
     }
 
     /** Seconds of the target a public holiday of the user's group covers on this day. */

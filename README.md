@@ -157,7 +157,7 @@ Dates must use `YYYY-MM-DD`. Invalid input (unknown type, bad date, end before s
 
 ## Absence timesheets
 
-With an absence project/activity configured (system settings) and calculation mode *compensate*, approving an absence creates one timesheet per workday. These entries are tagged with the timesheet meta field `holiday_absence_id`, are **not billable**, and replace the absence credit in the working-time balance (no double counting). They are removed when the absence is rejected, re-requested, edited or deleted — except entries that were already **exported**, which are kept. Absence days skip weekends, non-working days and full-day public holidays.
+With an absence project/activity configured (system settings) and calculation mode *compensate*, approving an absence creates one timesheet per workday. For sickness it covers only the hours missing after the time booked so far, and there is none if the day is already full; it does not follow later changes to that day's bookings, so edit and save the absence after such a change (and approve it again where it needs approval). These entries are tagged with the timesheet meta field `holiday_absence_id`, are **not billable**, and replace the absence credit in the working-time balance (no double counting). They are removed when the absence is rejected, re-requested, edited or deleted — except entries that were already **exported**, which are kept. Absence days skip weekends, non-working days and full-day public holidays.
 
 ## Compatibility
 

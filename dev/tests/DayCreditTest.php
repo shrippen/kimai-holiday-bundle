@@ -47,8 +47,9 @@ final class DayCreditTest extends CalculationTestCase
     public static function halfDays(): iterable
     {
         yield 'vacation' => [AbsenceType::VACATION, 4, 8, 4];
-        yield 'sickness fills up half the day' => [AbsenceType::SICKNESS, 3, 4, 7];
-        yield 'sickness after half a day of work' => [AbsenceType::SICKNESS, 4, 4, 8];
+        yield 'sickness covers half the day' => [AbsenceType::SICKNESS, 3, 7, 4];
+        yield 'sickness after half a day of work' => [AbsenceType::SICKNESS, 4, 8, 4];
+        yield 'sickness covers only what is missing' => [AbsenceType::SICKNESS, 6, 8, 6];
     }
 
     #[DataProvider('halfDays')]

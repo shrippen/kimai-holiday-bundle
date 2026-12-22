@@ -52,6 +52,8 @@ final class CreditAgreementTest extends DatabaseTestCase
         yield 'half vacation on a half public holiday' => [AbsenceType::VACATION, 'half', 0, true];
         yield 'full vacation on a half public holiday' => [AbsenceType::VACATION, 'full', 0, true];
         yield 'sick after 3 hours of work' => [AbsenceType::SICKNESS, 'full', 3, false];
+        yield 'half day sick after 4 hours of work' => [AbsenceType::SICKNESS, 'half', 4, false];
+        yield 'half day sick relative after 6 hours of work' => [AbsenceType::SICKNESS_RELATIVE, 'half', 6, false];
         yield 'sick after 3 hours on a half public holiday' => [AbsenceType::SICKNESS, 'full', 3, true];
     }
 

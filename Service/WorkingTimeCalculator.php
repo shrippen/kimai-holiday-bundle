@@ -44,6 +44,7 @@ class WorkingTimeCalculator
      *       absence: int,
      *       publicHoliday: bool,
      *       publicHolidayName: string|null,
+     *       publicHolidayHalf: bool,
      *       absences: list<array{type: string, halfDay: bool}>,
      *       marker: bool
      *     }>,
@@ -157,6 +158,7 @@ class WorkingTimeCalculator
      *   absence: int,
      *   publicHoliday: bool,
      *   publicHolidayName: string|null,
+     *   publicHolidayHalf: bool,
      *   absences: list<array{type: string, halfDay: bool}>,
      *   marker: bool
      * }
@@ -232,6 +234,7 @@ class WorkingTimeCalculator
             'absence' => $absenceSeconds,
             'publicHoliday' => $publicHoliday !== null,
             'publicHolidayName' => $publicHoliday?->getName(),
+            'publicHolidayHalf' => $publicHoliday?->isHalfDay() ?? false,
             'absences' => $dayAbsences,
             'marker' => $publicHoliday !== null || $dayAbsences !== [],
         ];

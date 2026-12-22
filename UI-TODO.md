@@ -69,7 +69,6 @@ und UI-Inventar. Kit-Version siehe `Resources/views/_kit/VERSION`.
 
 ## Monats-PDF (`/holiday/working-times/{year}/{month}/pdf`)
 - [x] Im Core-Arbeitszeiten-Bildschirm erreichbar (Aktion „Monats-PDF“ mit Monatsauswahl über `contract_links`)
-- [x] PDF-Inhalt selbst bleibt (Leitfaden gilt nicht für PDFs)
 
 ## Core-Overrides
 - [x] `user/contract.html.twig` entfernen: Kimai 2.67 rendert Zusatzfelder bereits über `form_rest()`

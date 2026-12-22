@@ -49,13 +49,10 @@
         <tbody>
         {% for day in month.days %}
             {# why the day differs, e.g. "New Year" or "Sickness (Half day)" #}
-            {% set notes = day.publicHoliday ? [day.publicHolidayName] : [] %}
+            {% set half = ' (' ~ 'holiday.absence.half_day'|trans ~ ')' %}
+            {% set notes = day.publicHoliday ? [day.publicHolidayName ~ (day.publicHolidayHalf ? half)] : [] %}
             {% for absence in day.absences %}
-                {% set label = ('holiday.absence.type.' ~ absence.type)|trans %}
-                {% if absence.halfDay %}
-                    {% set label = label ~ ' (' ~ 'holiday.absence.half_day'|trans ~ ')' %}
-                {% endif %}
-                {% set notes = notes|merge([label]) %}
+                {% set notes = notes|merge([('holiday.absence.type.' ~ absence.type)|trans ~ (absence.halfDay ? half)]) %}
             {% endfor %}
             <tr class="{{ cycle(['odd', 'even'], loop.index0) }}">
                 <td class="text-nowrap">{{ day.date|date_short }}</td>

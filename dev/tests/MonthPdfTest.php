@@ -56,8 +56,8 @@ final class MonthPdfTest extends DatabaseTestCase
     /** @return iterable<string, array{string, list<string>}> */
     public static function texts(): iterable
     {
-        yield 'english' => ['en', ['Working times', 'Expected hours', 'Hours worked', 'Difference', 'Note', 'Vacation', 'Sickness (Half day)']];
-        yield 'german' => ['de', ['Arbeitszeiten', 'Erwartete Stunden', 'Geleistete Stunden', 'Differenz', 'Anmerkung', 'Urlaub', 'Krankheit (Halber Tag)']];
+        yield 'english' => ['en', ['Working times', 'Expected hours', 'Hours worked', 'Difference', 'Note', 'Vacation', 'Sickness (Half day)', 'Half Eve (Half day)']];
+        yield 'german' => ['de', ['Arbeitszeiten', 'Erwartete Stunden', 'Geleistete Stunden', 'Differenz', 'Anmerkung', 'Urlaub', 'Krankheit (Halber Tag)', 'Half Eve (Halber Tag)']];
     }
 
     /** @param list<string> $expected */
@@ -66,7 +66,9 @@ final class MonthPdfTest extends DatabaseTestCase
     {
         $anna = $this->createEmployee();
         $year = $this->service(WorkingTimeCalculator::class)->calculateYear($anna, 2026);
+        // As a request does it: texts by the translator, dates and durations by the default locale
         $this->service('translator')->setLocale($language);
+        \Locale::setDefault($language);
 
         $html = $this->service(WorkingTimePdfExporter::class)->renderHtml($anna, $year, 3);
 
@@ -76,11 +78,15 @@ final class MonthPdfTest extends DatabaseTestCase
         self::assertStringNotContainsString('holiday.', $html);
     }
 
-    /** March 2026: 3 hours on the 2nd, a holiday on the 3rd, vacation on the 4th, half a sick day on the 5th. */
+    /**
+     * March 2026: 3 hours on the 2nd, a holiday on the 3rd, vacation on the 4th, half a sick day on the 5th,
+     * half a holiday on the 6th.
+     */
     private function createEmployee(): User
     {
         $group = (new PublicHolidayGroup())->setName('Hamburg');
         $group->addHoliday((new PublicHoliday())->setDate(new \DateTimeImmutable('2026-03-03'))->setName('Spring Day'));
+        $group->addHoliday((new PublicHoliday())->setDate(new \DateTimeImmutable('2026-03-06'))->setName('Half Eve')->setHalfDay(true));
         $this->store($group);
 
         $user = $this->createUser('anna');

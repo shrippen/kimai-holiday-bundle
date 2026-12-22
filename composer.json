@@ -3,7 +3,7 @@
     "description": "Open-source Kimai plugin: working hours, overtime, vacations, sickness, PTO, public holidays (WorkContractBundle alternative)",
     "homepage": "https://github.com/shrippen/kimai-holiday-bundle",
     "type": "kimai-plugin",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "keywords": [
         "kimai",
         "kimai-plugin",

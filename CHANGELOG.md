@@ -12,12 +12,12 @@ Hours now add up the same everywhere, absences are handled in Kimai's own dialog
 
 #### New
 - Absences: approve or reject several at once, with undo for 15 minutes. Tiles show vacation taken, requested and left, and sick days.
-- Absence calendar: month view, team filter and requested absences shown faded.
+- Absence calendar: month view, and requested absences shown faded.
 - Public holidays and their groups can be edited, not only created and deleted.
 - The absences of a month can be locked and unlocked on the working times page.
 - The monthly report is a real PDF file, in English or German, and names holidays and absences.
 - API: change and delete absences (`PATCH` and `DELETE /api/holiday/absences/{id}`).
-- Admins see a notice when there is a newer version. Their browser asks shrippen.github.io for it at most once a day; the setting "Check for updates" switches it off.
+- System administrators (permission `plugins`) see a notice when there is a newer version. Their browser asks shrippen.github.io for it at most once a day; the setting "Check for updates" switches it off.
 #### Improved
 - All pages follow Kimai's look, with dark mode and small screens; dialogs, tables and messages are Kimai's own.
 - Mails about absences come in the recipient's language and date format, with a link to the absence.
@@ -25,18 +25,19 @@ Hours now add up the same everywhere, absences are handled in Kimai's own dialog
 - Vacation is pro-rated if a contract starts or ends during the year.
 - Kimai's approval of a month now also locks its absences.
 #### Fixed
-- The month report, Kimai's working times page and generated time entries now give a day the same hours. A vacation day on a half public holiday no longer adds overtime, half a day sick after half a day of work no longer costs hours, and absences with generated entries are not credited twice.
+- The month report, Kimai's working times page and generated time entries now give a day the same hours. A vacation day on a half public holiday no longer adds overtime; half a day sick credits at most half the day, not the whole; and absences with generated entries are not credited twice.
 - Full public holidays no longer count as vacation days.
-- After reloading the page, Firefox no longer ticks the wrong absences for approval.
 - The secret link to the personal calendar was visible to admins and team leads through Kimai's API. It is now stored separately; existing links keep working.
 - Team leads no longer see or approve people of other teams, in the pages and in the API.
-- Invalid entries, e.g. an end before the start or overlapping absences, show a message instead of an error page.
+- Invalid entries, e.g. an end before the start or overlapping absences, are refused instead of saved.
 - One broken holiday calendar no longer stops the sync of the others.
 - The setting "Allow half days for holidays" now has an effect.
 - Generated time entries are never billable, and exported ones are never deleted.
 #### Note
 - After the update run `bin/console kimai:reload -n` and `bin/console kimai:bundle:holiday:install`: it moves the calendar links and marks generated time entries.
-- Balances of past days can change where they were wrong before.
+- Balances of past days can change where they were wrong before, e.g. fall after half a sick day.
+- Overlapping absences saved with 1.0.0 stay and count twice: delete one of them.
+- API: `POST /api/holiday/absences` answers 400 to an unknown `type`, an unclear `halfDay` or an overlap; approving or rejecting works only on requested absences.
 - The CSV columns changed: scripts that read the file need an update.
 - If you override translations or templates: all text keys now start with `holiday.`, and two template overrides are gone.
 
@@ -48,12 +49,12 @@ Stunden stimmen jetzt überall überein, Abwesenheiten bearbeitest du in Kimais 
 
 #### Neu
 - Abwesenheiten: mehrere auf einmal genehmigen oder ablehnen, 15 Minuten lang rückgängig zu machen. Kacheln zeigen genommenen, beantragten und verbleibenden Urlaub und Krankheitstage.
-- Abwesenheitskalender: Monatsansicht, Filter nach Team, beantragte Abwesenheiten blass.
+- Abwesenheitskalender: Monatsansicht, und beantragte Abwesenheiten sind blass zu sehen.
 - Feiertage und ihre Gruppen lassen sich bearbeiten, nicht nur anlegen und löschen.
 - Die Abwesenheiten eines Monats lassen sich auf der Arbeitszeiten-Seite sperren und entsperren.
 - Der Monatsnachweis ist eine echte PDF-Datei, auf Deutsch oder Englisch, und nennt Feiertage und Abwesenheiten.
 - API: Abwesenheiten ändern und löschen (`PATCH` und `DELETE /api/holiday/absences/{id}`).
-- Admins sehen einen Hinweis, wenn es eine neuere Version gibt. Ihr Browser fragt dafür höchstens einmal am Tag bei shrippen.github.io nach; die Einstellung „Nach Updates suchen“ schaltet das ab.
+- System-Administratoren (Recht `plugins`) sehen einen Hinweis, wenn es eine neuere Version gibt. Ihr Browser fragt dafür höchstens einmal am Tag bei shrippen.github.io nach; die Einstellung „Nach Updates suchen“ schaltet das ab.
 #### Verbessert
 - Alle Seiten sehen aus wie Kimai, auch dunkel und auf kleinen Bildschirmen; Dialoge, Tabellen und Meldungen sind Kimais eigene.
 - Mails zu Abwesenheiten kommen in Sprache und Datumsformat des Empfängers, mit Link zur Abwesenheit.
@@ -61,18 +62,19 @@ Stunden stimmen jetzt überall überein, Abwesenheiten bearbeitest du in Kimais 
 - Urlaub wird anteilig berechnet, wenn ein Vertrag im Lauf des Jahres beginnt oder endet.
 - Kimais Freigabe eines Monats sperrt jetzt auch seine Abwesenheiten.
 #### Behoben
-- Monatsnachweis, Kimais Arbeitszeiten-Seite und erzeugte Zeiteinträge geben einem Tag jetzt dieselben Stunden. Ein Urlaubstag am halben Feiertag bringt keine Überstunden mehr, ein halber Krankheitstag nach einem halben Arbeitstag kostet keine Stunden mehr, und Abwesenheiten mit erzeugten Einträgen zählen nicht doppelt.
+- Monatsnachweis, Kimais Arbeitszeiten-Seite und erzeugte Zeiteinträge geben einem Tag jetzt dieselben Stunden. Ein Urlaubstag am halben Feiertag bringt keine Überstunden mehr; ein halber Krankheitstag schreibt höchstens den halben Tag gut, nicht mehr den ganzen; und Abwesenheiten mit erzeugten Einträgen zählen nicht doppelt.
 - Ganze Feiertage zählen nicht mehr als Urlaubstage.
-- Nach dem Neuladen hakt Firefox nicht mehr die falschen Abwesenheiten zur Genehmigung an.
 - Der geheime Link zum persönlichen Kalender war über Kimais API für Admins und Teamleiter sichtbar. Er liegt jetzt getrennt; bestehende Links gelten weiter.
 - Teamleiter sehen und genehmigen keine Personen fremder Teams mehr, auf den Seiten und in der API.
-- Ungültige Eingaben, z. B. Ende vor Beginn oder sich überschneidende Abwesenheiten, zeigen eine Meldung statt einer Fehlerseite.
+- Ungültige Eingaben, z. B. Ende vor Beginn oder sich überschneidende Abwesenheiten, werden abgelehnt statt gespeichert.
 - Ein kaputter Feiertagskalender stoppt den Abgleich der anderen nicht mehr.
 - Die Einstellung „Halbe Urlaubstage erlauben“ wirkt jetzt.
 - Erzeugte Zeiteinträge sind nie abrechenbar, exportierte werden nie gelöscht.
 #### Hinweis
 - Nach dem Update `bin/console kimai:reload -n` und `bin/console kimai:bundle:holiday:install` ausführen: Das zieht die Kalender-Links um und kennzeichnet erzeugte Zeiteinträge.
-- Salden vergangener Tage können sich ändern, wo sie bisher falsch waren.
+- Salden vergangener Tage können sich ändern, wo sie bisher falsch waren, z. B. nach einem halben Krankheitstag sinken.
+- Überschneidungen, die 1.0.0 gespeichert hat, bleiben und zählen doppelt: eine der Abwesenheiten löschen.
+- API: `POST /api/holiday/absences` antwortet mit 400 auf unbekanntes `type`, unklares `halfDay` und Überschneidungen; genehmigen und ablehnen geht nur bei beantragten Abwesenheiten.
 - Die CSV-Spalten haben sich geändert: Skripte, die die Datei lesen, brauchen eine Anpassung.
 - Wer Texte oder Vorlagen überschreibt: Alle Textschlüssel beginnen jetzt mit `holiday.`, zwei Vorlagen-Überschreibungen sind weg.
 

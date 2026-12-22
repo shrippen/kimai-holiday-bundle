@@ -8,6 +8,7 @@ use App\Entity\User;
 use App\Entity\UserPreference;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
+use KimaiPlugin\HolidayBundle\Repository\ManualBookingRepository;
 use KimaiPlugin\HolidayBundle\Service\AbsenceApprovalService;
 use KimaiPlugin\HolidayBundle\Service\MonthLockService;
 use Symfony\Component\HttpFoundation\Request;
@@ -67,6 +68,22 @@ final class MonthLockTest extends DatabaseTestCase
         $this->service(AbsenceApprovalService::class)->create($absence, $admin);
     }
 
+    public function testLockedMonthRejectsBooking(): void
+    {
+        $admin = $this->login('ROLE_SUPER_ADMIN');
+        $this->service(MonthLockService::class)->lock($admin, self::YEAR, 3, $admin);
+
+        // Working time and vacation days alike
+        foreach (['time', 'holiday'] as $kind) {
+            $response = $this->book($kind, '3/31/' . self::YEAR);
+            self::assertStringContainsString('This month is locked and cannot be modified.', (string) $response->getContent());
+        }
+        self::assertSame([], $this->bookings($admin));
+
+        self::assertSame(Response::HTTP_FOUND, $this->book('time', '4/1/' . self::YEAR)->getStatusCode());
+        self::assertSame([self::YEAR . '-04-01'], $this->bookings($admin));
+    }
+
     public function testWithoutPermission(): void
     {
         $user = $this->login(User::ROLE_USER);
@@ -106,6 +123,30 @@ final class MonthLockTest extends DatabaseTestCase
         self::assertSame(Response::HTTP_OK, $response->getStatusCode(), (string) $response->getContent());
 
         return (string) $response->getContent();
+    }
+
+    /** Fills in the booking page, e.g. book('time', '3/31/2025'). */
+    private function book(string $kind, string $date): Response
+    {
+        $url = '/en/holiday/booking/create';
+        $page = (string) $this->send($url, null, false)->getContent();
+        self::assertSame(1, preg_match('/name="manual_booking\[_token\]"[^>]*value="([^"]+)"/', $page, $token), $page);
+
+        return $this->send($url, ['manual_booking' => [
+            'kind' => $kind,
+            'amount' => '2',
+            'bookingDate' => $date,
+            'comment' => 'Correction',
+            '_token' => $token[1],
+        ]], false);
+    }
+
+    /** @return list<string> dates of the user's bookings */
+    private function bookings(User $user): array
+    {
+        $bookings = $this->service(ManualBookingRepository::class)->findByUserAndYear($user, self::YEAR);
+
+        return array_map(static fn ($booking): string => (string) $booking->getBookingDate()?->format('Y-m-d'), $bookings);
     }
 
     /** @return list<int> */

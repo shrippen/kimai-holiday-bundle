@@ -705,11 +705,11 @@ Aktion: beantragt</target>
       </trans-unit>
       <trans-unit id="h183" resname="holiday.month_lock.lock_message">
         <source>holiday.month_lock.lock_message</source>
-        <target>Sperrt diesen und alle früheren Monate des Jahres: Abwesenheiten darin lassen sich nicht mehr anlegen, ändern, genehmigen, ablehnen oder löschen. Arbeitszeiten und manuelle Buchungen bleiben änderbar, anders als Kimais Monatsfreigabe schreibt die Sperre Soll und Ist nicht fest.</target>
+        <target>Sperrt diesen und alle früheren Monate des Jahres: Abwesenheiten darin lassen sich nicht mehr anlegen, ändern, genehmigen, ablehnen oder löschen, manuelle Buchungen nicht mehr anlegen. Arbeitszeiten bleiben änderbar, anders als Kimais Monatsfreigabe schreibt die Sperre Soll und Ist nicht fest.</target>
       </trans-unit>
       <trans-unit id="h184" resname="holiday.month_lock.unlock_message">
         <source>holiday.month_lock.unlock_message</source>
-        <target>Entsperrt diesen und alle späteren Monate des Jahres: Abwesenheiten darin lassen sich wieder ändern. Von Kimai freigegebene Monate bleiben gesperrt.</target>
+        <target>Entsperrt diesen und alle späteren Monate des Jahres: Abwesenheiten darin lassen sich wieder ändern, manuelle Buchungen wieder anlegen. Von Kimai freigegebene Monate bleiben gesperrt.</target>
       </trans-unit>
       <trans-unit id="h172" resname="holiday.absence.undo.expired">
         <source>holiday.absence.undo.expired</source>

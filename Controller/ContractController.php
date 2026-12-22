@@ -14,10 +14,12 @@ use KimaiPlugin\HolidayBundle\Service\MonthLockService;
 use KimaiPlugin\HolidayBundle\Service\WorkingTimeCalculator;
 use KimaiPlugin\HolidayBundle\Service\WorkingTimePdfExporter;
 use Symfony\Component\Form\Extension\Core\Type\FormType;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[Route(path: '/holiday')]
 class ContractController extends AbstractController
@@ -33,6 +35,7 @@ class ContractController extends AbstractController
         private readonly ManualBookingRepository $bookingRepository,
         private readonly WorkingTimePdfExporter $pdfExporter,
         private readonly UserRepository $userRepository,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -157,6 +160,12 @@ class ContractController extends AbstractController
         $user = $this->getTargetUser($request, $this->userRepository);
         $form = $this->createForm(ManualBookingType::class);
         $form->handleRequest($request);
+
+        // A booking changes the balance of its month, so it needs an open one
+        $day = $form->get('bookingDate')->getData();
+        if ($form->isSubmitted() && $day !== null && $this->monthLockService->isDateLocked($user, $day)) {
+            $form->get('bookingDate')->addError(new FormError($this->translator->trans('holiday.error.month_locked', [], 'flashmessages')));
+        }
 
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var ManualBookingKind $kind */

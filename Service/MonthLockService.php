@@ -49,6 +49,11 @@ class MonthLockService
         $this->monthLockRepository->flush();
     }
 
+    public function isDateLocked(User $user, \DateTimeInterface $date): bool
+    {
+        return $this->monthLockRepository->isDateLocked($user, $date);
+    }
+
     /**
      * @return array<int, bool> month => locked
      */

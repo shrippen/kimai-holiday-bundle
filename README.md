@@ -111,8 +111,8 @@ cannot be edited; book the opposite amount to correct a mistake. The same menu o
 ### Month lock
 
 **Employment contract → Working times**, row menu (**…**) of a month → **Lock absences** / **Unlock absences**.
-Absences of a locked month cannot be created, changed, approved, rejected or deleted, by anyone. Timesheets and manual
-bookings stay editable. Locking a month also locks the earlier months of that year; unlocking also unlocks the later
+Absences of a locked month cannot be created, changed, approved, rejected or deleted, by anyone, and
+manual bookings cannot be added there: book corrections in an open month. Timesheets stay editable. Locking a month also locks the earlier months of that year; unlocking also unlocks the later
 ones. Locked months show an umbrella with a lock next to their name.
 
 This is not Kimai's month approval (lock icon in the first column), which freezes target and actual hours and blocks

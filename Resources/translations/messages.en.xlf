@@ -705,11 +705,11 @@ Action: requested</target>
       </trans-unit>
       <trans-unit id="h183" resname="holiday.month_lock.lock_message">
         <source>holiday.month_lock.lock_message</source>
-        <target>Locks this and all earlier months of the year: absences in them can no longer be created, changed, approved, rejected or deleted. Timesheets and manual bookings stay editable; unlike Kimai's month approval, the lock does not freeze target and actual hours.</target>
+        <target>Locks this and all earlier months of the year: absences in them can no longer be created, changed, approved, rejected or deleted, and manual bookings no longer added. Timesheets stay editable; unlike Kimai's month approval, the lock does not freeze target and actual hours.</target>
       </trans-unit>
       <trans-unit id="h184" resname="holiday.month_lock.unlock_message">
         <source>holiday.month_lock.unlock_message</source>
-        <target>Unlocks this and all later months of the year: absences in them can be changed again. Months approved in Kimai stay locked.</target>
+        <target>Unlocks this and all later months of the year: absences in them can be changed and manual bookings added again. Months approved in Kimai stay locked.</target>
       </trans-unit>
       <trans-unit id="h172" resname="holiday.absence.undo.expired">
         <source>holiday.absence.undo.expired</source>

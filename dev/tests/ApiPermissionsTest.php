@@ -143,6 +143,17 @@ final class ApiPermissionsTest extends ApiTestCase
         self::assertEquals($expected, $actual);
     }
 
+    /** Like saving the edit page: a day that was taken in the meantime stays taken. */
+    public function testRequestAgainChecksOverlap(): void
+    {
+        $user = $this->createActors([])['self'];
+        $day = self::YEAR . '-06-03';
+        $rejected = $this->createAbsence($user, $day, AbsenceType::VACATION, AbsenceStatus::REJECTED);
+        $this->createAbsence($user, $day, AbsenceType::VACATION, AbsenceStatus::APPROVED);
+
+        self::assertSame(400, $this->send(self::BASE . '/' . $rejected . '/request', []));
+    }
+
     private function createRequested(User $user, string $day): int
     {
         return $this->createAbsence($user, $day, AbsenceType::VACATION, AbsenceStatus::REQUESTED);

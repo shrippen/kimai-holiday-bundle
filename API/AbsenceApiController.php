@@ -180,6 +180,7 @@ class AbsenceApiController extends AbstractController
         }
 
         try {
+            $this->approvalService->validate($absence);
             $this->approvalService->request($absence);
         } catch (\InvalidArgumentException|\RuntimeException $e) {
             return $this->error($e->getMessage());

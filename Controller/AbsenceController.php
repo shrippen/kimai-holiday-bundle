@@ -366,6 +366,7 @@ class AbsenceController extends AbstractController
 
     /** @deprecated single-row form of holiday_absence_bulk_approve, kept for existing links */
     #[Route(path: '/absence/{id}/approve', name: 'holiday_absence_approve', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('absence')]
     public function approve(Request $request, Absence $absence): Response
     {
         $request->request->set('ids', [$absence->getId()]);
@@ -375,6 +376,7 @@ class AbsenceController extends AbstractController
 
     /** @deprecated single-row form of holiday_absence_bulk_reject, kept for existing links */
     #[Route(path: '/absence/{id}/reject', name: 'holiday_absence_reject', methods: ['POST'], requirements: ['id' => '\d+'])]
+    #[IsGranted('absence')]
     public function reject(Request $request, Absence $absence): Response
     {
         $request->request->set('ids', [$absence->getId()]);

@@ -129,7 +129,8 @@ Translation keys of this plugin all start with `holiday.`.
 | `workdays_override_timesheet` | Bypass workday timesheet restriction |
 | `absence`, `edit_*_absence`, `delete_*_absence` | Absence UI |
 | `view_team_absence` / `view_other_absence` | Team / other users in reports |
-| `approve_*_absence` / `approval_other_absence` | Approval workflow |
+| `approve_*_absence` | Approval workflow |
+| `approval_other_absence` | No effect; kept because the commercial plugin has the same name |
 | `edit_public_holidays` | Admin public holidays |
 
 ### Scope of the `*_other_*` permissions
@@ -155,7 +156,7 @@ The personal **ICS calendar link** is a secret of its owner: it is created when 
 - `GET /api/holiday/public-holidays?year=2026`
 - `GET /api/holiday/public-holidays/calendar`
 
-Every request needs the same permissions as the matching page, e.g. `absence` to list, create, approve and reject, and `edit_other_absence` to create for another user (`user` in the JSON). `request` asks for approval again, also for an approved or rejected absence; sickness needs none and is refused with **400**.
+Every request on absences needs the same permissions as the matching page, e.g. `absence` to list, create, approve and reject, and `edit_other_absence` to create for another user (`user` in the JSON). `request` asks for approval again, also for an approved or rejected absence; sickness needs none and is refused with **400**.
 
 `PATCH` and `DELETE` follow the rules of the edit and delete pages: same permissions, no change in locked months, and an edited absence has to be approved again (types without approval stay approved).
 

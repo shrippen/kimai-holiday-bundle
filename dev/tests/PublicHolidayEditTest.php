@@ -93,6 +93,7 @@ final class PublicHolidayEditTest extends DatabaseTestCase
         yield 'holiday name of spaces' => ['public_holiday', 'name', '   '];
         yield 'holiday name too long' => ['public_holiday', 'name', str_repeat('n', 256)];
         yield 'holiday without date' => ['public_holiday', 'date', ''];
+        yield 'holiday in the year 31' => ['public_holiday', 'date', '1/2/31'];
         yield 'group without name' => ['public_holiday_group', 'name', ''];
         yield 'group name too long' => ['public_holiday_group', 'name', str_repeat('n', 101)];
         yield 'country too long' => ['public_holiday_group', 'country', str_repeat('c', 65)];

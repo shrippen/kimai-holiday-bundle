@@ -11,11 +11,16 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Length;
 use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Range;
 
 class PublicHolidayType extends AbstractType
 {
     /** Width of the column. */
     private const NAME_LENGTH = 255;
+
+    /** The years Kimai's date picker takes; the server gets others too, e.g. 1/2/31 as year 31. */
+    private const FIRST_DAY = '1900-01-01';
+    private const LAST_DAY = '2099-12-31';
 
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
@@ -23,7 +28,7 @@ class PublicHolidayType extends AbstractType
             ->add('date', DatePickerType::class, [
                 'label' => 'holiday.public_holiday.date',
                 'input' => 'datetime_immutable',
-                'constraints' => [new NotBlank()],
+                'constraints' => [new NotBlank(), new Range(min: self::FIRST_DAY, max: self::LAST_DAY)],
                 // The entity takes no empty date: keep its old one, NotBlank reports the field
                 'setter' => static function (PublicHoliday $holiday, ?\DateTimeImmutable $date): void {
                     if ($date !== null) {

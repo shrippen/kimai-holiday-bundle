@@ -90,7 +90,7 @@ exports.
 
 - What an absence or a public holiday credits on a day is built three times, and the
   versions differ (`AUDIT.md`, finding 1).
-- `dev/ci.sh` loads only five pages (`AUDIT.md`, finding 2).
+- `dev/ci.sh` loads only a few pages (`AUDIT.md`, finding 2).
 - The absence page counts requested vacation days and sick days itself, and counts
   sickness differently from the calculation (not in `AUDIT.md`).
 - The rights stand in four places; the API checks differently from the pages

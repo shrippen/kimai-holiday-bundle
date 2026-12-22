@@ -142,6 +142,9 @@ final class ApiChangeTest extends ApiTestCase
     {
         // broken JSON never gets here: Kimai answers it itself
         yield 'no body' => ['', 'invalid_json'];
+        yield 'no field' => ['{}', 'no_field'];
+        yield 'unknown field' => [['coment' => 'New'], 'no_field'];
+        yield 'date without value' => [['startDate' => null], 'no_field'];
         yield 'end before start' => [['startDate' => '2030-03-08'], 'end_before_start'];
         yield 'overlap' => [['endDate' => '2030-03-11'], 'overlap'];
         yield 'unknown type' => [['type' => 'holiday'], 'invalid_type'];

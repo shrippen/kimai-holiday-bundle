@@ -130,6 +130,11 @@ class AbsenceApiController extends AbstractController
             return $this->error('holiday.error.invalid_json');
         }
 
+        // Saving asks for approval again: not for a request that changes nothing, e.g. {"coment": "x"}
+        if (!$this->hasField($data)) {
+            return $this->error('holiday.error.no_field');
+        }
+
         // the service also checks the locks of the old range
         $previousStart = $absence->getStartDate();
         $previousEnd = $absence->getEndDate();
@@ -256,6 +261,17 @@ class AbsenceApiController extends AbstractController
         if (!$this->permissions->canAccessUser($user)) {
             throw $this->createAccessDeniedException();
         }
+    }
+
+    /**
+     * Whether $data holds a field readFields() would write; null counts only where it clears.
+     *
+     * @param array<mixed> $data
+     */
+    private function hasField(array $data): bool
+    {
+        return isset($data['type']) || isset($data['startDate']) || isset($data['endDate']) || isset($data['halfDay'])
+            || \array_key_exists('duration', $data) || \array_key_exists('comment', $data);
     }
 
     /**

@@ -17,7 +17,7 @@ exports.
 |---|---|
 | `Enum/` | The fixed choices of the domain (absence type and status, calculation mode, kind of a manual booking). |
 | `Entity/` | What is stored: absence, public holiday and its group, manual booking, month lock, calendar token. |
-| `Repository/` | The queries, one class per entity. |
+| `Repository/` | The queries, one class per entity; `WorkedTimeRepository` reads the booked hours from Kimai's timesheets. |
 | `Migrations/` | One version file per schema change; a released one is never edited. |
 | `Service/WorkingTimeCalculator.php`, `AbsenceWorkdayHelper.php`, `UserWorkContract.php` | The calculation: target, actual and balance per day and year, vacation days, what an absence or public holiday credits on a day; which days are workdays; the user's contract data. |
 | `Service/AbsenceApprovalService.php`, `AbsenceTimesheetService.php`, `AbsenceNotifier.php`, `MonthLockService.php` | The use cases on absences: create, change, approve, reject, delete; the compensating timesheet entries; mails; locked months. |
@@ -88,8 +88,6 @@ exports.
 
 ## Known deviations
 
-- What an absence or a public holiday credits on a day is built three times, and the
-  versions differ (`AUDIT.md`, finding 1).
 - `dev/ci.sh` loads only five pages (`AUDIT.md`, finding 2).
 - The absence page counts requested vacation days and sick days itself, and counts
   sickness differently from the calculation (not in `AUDIT.md`).
@@ -101,8 +99,7 @@ exports.
 - Pages, API, a subscriber and a form extension use repositories directly, also for
   absences, bookings, public holidays and Kimai's users and teams
   (not in `AUDIT.md`).
-- Two services build queries themselves: `WorkingTimeCalculator` and
-  `AbsenceTimesheetService` (not in `AUDIT.md`).
+- A service builds a query itself: `AbsenceTimesheetService` (not in `AUDIT.md`).
 - One setting has no effect and some functions nothing calls
   (`AUDIT.md`, finding 5).
 - The plugin's own month lock (table, service, two addresses) has no page; Kimai's

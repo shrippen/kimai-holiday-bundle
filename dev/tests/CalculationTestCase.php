@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace KimaiPlugin\HolidayBundle\Tests;
 
 use App\Entity\User;
-use App\Repository\TimesheetRepository;
 use App\WorkingTime\Mode\WorkingTimeModeDay;
 use App\WorkingTime\Mode\WorkingTimeModeFactory;
 use App\WorkingTime\Mode\WorkingTimeModeNone;
@@ -18,6 +17,7 @@ use KimaiPlugin\HolidayBundle\Repository\AbsenceRepository;
 use KimaiPlugin\HolidayBundle\Repository\ManualBookingRepository;
 use KimaiPlugin\HolidayBundle\Repository\PublicHolidayGroupRepository;
 use KimaiPlugin\HolidayBundle\Repository\PublicHolidayRepository;
+use KimaiPlugin\HolidayBundle\Repository\WorkedTimeRepository;
 use KimaiPlugin\HolidayBundle\Service\AbsenceTimesheetService;
 use KimaiPlugin\HolidayBundle\Service\AbsenceWorkdayHelper;
 use KimaiPlugin\HolidayBundle\Service\HolidayConfiguration;
@@ -117,7 +117,7 @@ abstract class CalculationTestCase extends TestCase
             $this->createStub(AbsenceRepository::class),
             $this->holidayRepository($holidays),
             $this->createStub(ManualBookingRepository::class),
-            $this->createStub(TimesheetRepository::class),
+            $this->createStub(WorkedTimeRepository::class),
             $this->configuration($mode),
             $this->workdays($holidays),
             $this->createStub(AbsenceTimesheetService::class),

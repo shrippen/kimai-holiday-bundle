@@ -3,7 +3,6 @@
 namespace KimaiPlugin\HolidayBundle\Service;
 
 use App\Entity\User;
-use App\Repository\TimesheetRepository;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use KimaiPlugin\HolidayBundle\Entity\PublicHoliday;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
@@ -11,6 +10,7 @@ use KimaiPlugin\HolidayBundle\Enum\CalculationMode;
 use KimaiPlugin\HolidayBundle\Repository\AbsenceRepository;
 use KimaiPlugin\HolidayBundle\Repository\ManualBookingRepository;
 use KimaiPlugin\HolidayBundle\Repository\PublicHolidayRepository;
+use KimaiPlugin\HolidayBundle\Repository\WorkedTimeRepository;
 
 /**
  * Computes expected / actual / delta working times per day and year balances.
@@ -23,7 +23,7 @@ class WorkingTimeCalculator
         private readonly AbsenceRepository $absenceRepository,
         private readonly PublicHolidayRepository $publicHolidayRepository,
         private readonly ManualBookingRepository $manualBookingRepository,
-        private readonly TimesheetRepository $timesheetRepository,
+        private readonly WorkedTimeRepository $workedTimeRepository,
         private readonly HolidayConfiguration $configuration,
         private readonly AbsenceWorkdayHelper $workdayHelper,
         private readonly AbsenceTimesheetService $absenceTimesheetService,
@@ -80,7 +80,7 @@ class WorkingTimeCalculator
             }
         }
 
-        $timesheetDurations = $this->getTimesheetDurationsByDay($user, $yearStart, $yearEnd);
+        $timesheetDurations = $this->workedTimeRepository->findSecondsByDay($user, $yearStart, $yearEnd);
         $absenceTimesheetDays = $this->absenceTimesheetService->getAbsenceTimesheetDays($user, $yearStart, $yearEnd);
 
         $months = [];
@@ -191,13 +191,22 @@ class WorkingTimeCalculator
                 continue;
             }
 
-            $absenceSeconds += $this->absenceContribution($absence, $baseExpected, $timesheetSeconds);
-            $expected = $this->applyAbsenceToExpected($absence, $baseExpected, $expected, $timesheetSeconds);
+            // Time off in lieu changes neither target nor actual hours.
+            if ($absence->getType() === AbsenceType::TIME_OFF) {
+                continue;
+            }
+
+            $seconds = $this->workdayHelper->absenceSeconds($user, $absence, $date, $timesheetSeconds);
+            if ($this->configuration->getCalculationMode($absence->getType()) === CalculationMode::COMPENSATE) {
+                $absenceSeconds += $seconds;
+            } else {
+                $expected = max(0, $expected - $seconds);
+            }
         }
 
         if ($publicHoliday !== null && $baseExpected > 0) {
             $mode = $this->configuration->getPublicHolidayCalculationMode();
-            $phSeconds = $publicHoliday->isHalfDay() ? (int) floor($baseExpected / 2) : $baseExpected;
+            $phSeconds = $this->workdayHelper->holidaySeconds($user, $date);
 
             if ($mode === CalculationMode::COMPENSATE) {
                 $absenceSeconds += $phSeconds;
@@ -228,62 +237,6 @@ class WorkingTimeCalculator
         ];
     }
 
-    private function absenceContribution(
-        Absence $absence,
-        int $baseExpected,
-        int $timesheetSeconds,
-    ): int {
-        if ($absence->getType() === AbsenceType::TIME_OFF) {
-            return 0;
-        }
-
-        $mode = $this->configuration->getCalculationMode($absence->getType());
-        if ($mode !== CalculationMode::COMPENSATE) {
-            return 0;
-        }
-
-        return $this->absenceDurationSeconds($absence, $baseExpected, $timesheetSeconds);
-    }
-
-    private function applyAbsenceToExpected(
-        Absence $absence,
-        int $baseExpected,
-        int $currentExpected,
-        int $timesheetSeconds,
-    ): int {
-        if ($absence->getType() === AbsenceType::TIME_OFF) {
-            return $currentExpected;
-        }
-
-        $mode = $this->configuration->getCalculationMode($absence->getType());
-        if ($mode !== CalculationMode::REDUCE) {
-            return $currentExpected;
-        }
-
-        $reduceBy = $this->absenceDurationSeconds($absence, $baseExpected, $timesheetSeconds);
-
-        return max(0, $currentExpected - $reduceBy);
-    }
-
-    private function absenceDurationSeconds(Absence $absence, int $baseExpected, int $timesheetSeconds): int
-    {
-        if ($absence->getType() === AbsenceType::OTHER && $absence->getDuration() !== null) {
-            return $absence->getDuration();
-        }
-
-        if (\in_array($absence->getType(), [AbsenceType::SICKNESS, AbsenceType::SICKNESS_RELATIVE], true)) {
-            $target = $absence->isHalfDay() ? (int) floor($baseExpected / 2) : $baseExpected;
-
-            return max(0, $target - $timesheetSeconds);
-        }
-
-        if ($absence->isHalfDay()) {
-            return (int) floor($baseExpected / 2);
-        }
-
-        return $baseExpected;
-    }
-
     /**
      * @param Absence[]|null $absences
      */
@@ -301,33 +254,5 @@ class WorkingTimeCalculator
         }
 
         return $used;
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private function getTimesheetDurationsByDay(User $user, \DateTimeImmutable $from, \DateTimeImmutable $to): array
-    {
-        $timesheets = $this->timesheetRepository->createQueryBuilder('t')
-            ->andWhere('t.user = :user')
-            ->andWhere('t.begin >= :from')
-            ->andWhere('t.begin <= :to')
-            ->setParameter('user', $user)
-            ->setParameter('from', $from->setTime(0, 0))
-            ->setParameter('to', $to->setTime(23, 59, 59))
-            ->getQuery()
-            ->getResult();
-
-        $result = [];
-        foreach ($timesheets as $timesheet) {
-            $begin = $timesheet->getBegin();
-            if ($begin === null) {
-                continue;
-            }
-            $key = $begin->format('Y-m-d');
-            $result[$key] = ($result[$key] ?? 0) + (int) ($timesheet->getDuration() ?? 0);
-        }
-
-        return $result;
     }
 }

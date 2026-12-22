@@ -2,8 +2,12 @@
 
 namespace KimaiPlugin\HolidayBundle\EventSubscriber;
 
+use App\Entity\User;
 use App\Event\WorkingTimeYearEvent;
+use App\WorkingTime\Model\Day;
 use App\WorkingTime\Model\DayAddon;
+use KimaiPlugin\HolidayBundle\Entity\Absence;
+use KimaiPlugin\HolidayBundle\Entity\PublicHoliday;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use KimaiPlugin\HolidayBundle\Enum\CalculationMode;
 use KimaiPlugin\HolidayBundle\Repository\AbsenceRepository;
@@ -68,135 +72,83 @@ class WorkingTimeYearSubscriber implements EventSubscriberInterface
 
         foreach ($year->getMonths() as $month) {
             foreach ($month->getDays() as $day) {
-                $workingTime = $day->getWorkingTime();
-                if ($workingTime === null || $day->isLocked()) {
+                if ($day->getWorkingTime() === null || $day->isLocked()) {
                     continue;
                 }
 
                 $dayDate = $day->getDay();
-                $isFuture = $dayDate > $until;
-                $key = $dayDate->format('Y-m-d');
-
-                $dayAbsences = [];
-                foreach ($absences as $absence) {
-                    if ($absence->coversDate($dayDate) && $this->workdayHelper->isAbsenceApplicableDay($user, $dayDate)) {
-                        $dayAbsences[] = $absence;
-                    }
-                }
-                $hasPublicHoliday = isset($publicHolidays[$key]);
-
-                if ($dayAbsences === [] && !$hasPublicHoliday) {
+                $holiday = $publicHolidays[$dayDate->format('Y-m-d')] ?? null;
+                $dayAbsences = array_filter(
+                    $absences,
+                    fn (Absence $absence): bool => $absence->coversDate($dayDate) && $this->workdayHelper->isAbsenceApplicableDay($user, $dayDate)
+                );
+                if ($dayAbsences === [] && $holiday === null) {
                     continue;
                 }
 
-                $expected = $workingTime->getExpectedTime();
-
-                // Kimai leaves expected=0 for days after "now"; restore contract hours for future markers.
-                if ($isFuture && $expected <= 0) {
-                    $expected = $this->userWorkContract->getExpectedSecondsForDate($user, $dayDate);
-                    if ($expected > 0) {
-                        $workingTime->setExpectedTime($expected);
-                    }
-                }
-
-                foreach ($dayAbsences as $absence) {
-                    $type = $absence->getType();
-                    $title = $this->translator->trans($type->label(), [], 'messages');
-                    $icon = $type->icon();
-
-                    // Time-off: marker only (does not change Soll/Ist).
-                    if ($type === AbsenceType::TIME_OFF) {
-                        if ($expected <= 0) {
-                            continue;
-                        }
-                        $day->addAddon(new DayAddon($title, 0, $expected, $icon));
-                        continue;
-                    }
-
-                    if (isset($absenceTimesheetDays[$absence->getId()][$key])) {
-                        $day->addAddon(new DayAddon($title, 0, $absenceTimesheetDays[$absence->getId()][$key], $icon));
-                        continue;
-                    }
-
-                    $seconds = $this->absenceSeconds($absence, $expected, $workingTime->getActualTime());
-                    if ($seconds <= 0) {
-                        continue;
-                    }
-
-                    $mode = $this->configuration->getCalculationMode($type);
-
-                    if ($isFuture) {
-                        // Preview only: never inflate Ist (addon duration is added to actualTime).
-                        if ($mode === CalculationMode::REDUCE) {
-                            $workingTime->setExpectedTime(max(0, $expected - $seconds));
-                            $expected = $workingTime->getExpectedTime();
-                        }
-                        $day->addAddon(new DayAddon($title, 0, $seconds, $icon));
-                        continue;
-                    }
-
-                    if ($mode === CalculationMode::COMPENSATE) {
-                        $day->addAddon(new DayAddon($title, $seconds, $seconds, $icon));
-                    } else {
-                        $workingTime->setExpectedTime(max(0, $expected - $seconds));
-                        $day->addAddon(new DayAddon($title, 0, $seconds, $icon));
-                        $expected = $workingTime->getExpectedTime();
-                    }
-                }
-
-                if ($hasPublicHoliday && $expected > 0) {
-                    $ph = $publicHolidays[$key];
-                    $phSeconds = $ph->isHalfDay() ? (int) floor($expected / 2) : $expected;
-                    $title = $ph->getName() ?? $this->translator->trans('holiday.menu.public_holidays', [], 'messages');
-                    $mode = $this->configuration->getPublicHolidayCalculationMode();
-
-                    if ($isFuture) {
-                        if ($mode === CalculationMode::REDUCE) {
-                            if ($ph->isHalfDay() && method_exists($workingTime, 'halveExpectedTime')) {
-                                $workingTime->halveExpectedTime();
-                            } elseif (method_exists($workingTime, 'emptyExpectedTime') && !$ph->isHalfDay()) {
-                                $workingTime->emptyExpectedTime();
-                            } else {
-                                $workingTime->setExpectedTime(max(0, $expected - $phSeconds));
-                            }
-                        }
-                        $day->addAddon(new DayAddon($title, 0, $phSeconds, self::PUBLIC_HOLIDAY_ICON));
-                        continue;
-                    }
-
-                    if ($mode === CalculationMode::COMPENSATE) {
-                        $day->addAddon(new DayAddon($title, $phSeconds, $phSeconds, self::PUBLIC_HOLIDAY_ICON));
-                    } else {
-                        if ($ph->isHalfDay() && method_exists($workingTime, 'halveExpectedTime')) {
-                            $workingTime->halveExpectedTime();
-                        } elseif (method_exists($workingTime, 'emptyExpectedTime')) {
-                            $workingTime->emptyExpectedTime();
-                        } else {
-                            $workingTime->setExpectedTime(max(0, $expected - $phSeconds));
-                        }
-                        $day->addAddon(new DayAddon($title, 0, $phSeconds, self::PUBLIC_HOLIDAY_ICON));
-                    }
-                }
+                $this->addDay($user, $day, $dayAbsences, $holiday, $until, $absenceTimesheetDays);
             }
         }
     }
 
-    private function absenceSeconds(object $absence, int $baseExpected, int $timesheetSeconds): int
+    /**
+     * @param Absence[] $absences applicable on this day
+     * @param array<int, array<string, int>> $absenceTimesheetDays
+     */
+    private function addDay(User $user, Day $day, array $absences, ?PublicHoliday $holiday, \DateTimeInterface $until, array $absenceTimesheetDays): void
     {
-        if ($absence->getType() === AbsenceType::OTHER && $absence->getDuration() !== null) {
-            return $absence->getDuration();
+        $date = $day->getDay();
+        $target = $this->userWorkContract->getExpectedSecondsForDate($user, $date);
+        if ($target <= 0) {
+            return;
         }
 
-        if (\in_array($absence->getType(), [AbsenceType::SICKNESS, AbsenceType::SICKNESS_RELATIVE], true)) {
-            $target = $absence->isHalfDay() ? (int) floor($baseExpected / 2) : $baseExpected;
-
-            return max(0, $target - $timesheetSeconds);
+        // Kimai leaves expected=0 for days after "now"; restore contract hours for future markers.
+        $workingTime = $day->getWorkingTime();
+        $isFuture = $date > $until;
+        if ($isFuture && $workingTime->getExpectedTime() <= 0) {
+            $workingTime->setExpectedTime($target);
         }
 
-        if ($absence->isHalfDay()) {
-            return (int) floor($baseExpected / 2);
+        // Before the first addon: Kimai adds the time of addons to the actual time.
+        $worked = $workingTime->getActualTime();
+
+        foreach ($absences as $absence) {
+            $type = $absence->getType();
+            $title = $this->translator->trans($type->label(), [], 'messages');
+            $generated = $absenceTimesheetDays[$absence->getId()][$date->format('Y-m-d')] ?? null;
+
+            // Marker only: time off changes nothing, a generated entry is already part of the actual time.
+            if ($type === AbsenceType::TIME_OFF || $generated !== null) {
+                $day->addAddon(new DayAddon($title, 0, $generated ?? $target, $type->icon()));
+                continue;
+            }
+
+            $seconds = $this->workdayHelper->absenceSeconds($user, $absence, $date, $worked);
+            $this->addCredit($day, $title, $seconds, $type->icon(), $this->configuration->getCalculationMode($type), $isFuture);
         }
 
-        return $baseExpected;
+        if ($holiday !== null) {
+            $title = $holiday->getName() ?? $this->translator->trans('holiday.menu.public_holidays', [], 'messages');
+            $seconds = $this->workdayHelper->holidaySeconds($user, $date);
+            $this->addCredit($day, $title, $seconds, self::PUBLIC_HOLIDAY_ICON, $this->configuration->getPublicHolidayCalculationMode(), $isFuture);
+        }
+    }
+
+    /** Adds the seconds to the actual time, or takes them off the target. */
+    private function addCredit(Day $day, string $title, int $seconds, string $icon, CalculationMode $mode, bool $isFuture): void
+    {
+        if ($seconds <= 0) {
+            return;
+        }
+
+        if ($mode === CalculationMode::REDUCE) {
+            $workingTime = $day->getWorkingTime();
+            $workingTime->setExpectedTime(max(0, $workingTime->getExpectedTime() - $seconds));
+        }
+
+        // Future days are a preview: never inflate the actual time.
+        $credited = $mode === CalculationMode::COMPENSATE && !$isFuture ? $seconds : 0;
+        $day->addAddon(new DayAddon($title, $credited, $seconds, $icon));
     }
 }

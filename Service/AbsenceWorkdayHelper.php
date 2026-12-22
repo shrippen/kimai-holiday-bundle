@@ -4,16 +4,18 @@ namespace KimaiPlugin\HolidayBundle\Service;
 
 use App\Entity\User;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
+use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use KimaiPlugin\HolidayBundle\Repository\PublicHolidayRepository;
 
 /**
  * Absence days only count on contractual workdays — never on weekends (Sat/Sun),
  * never on days with 0 expected hours (e.g. configured non-working weekdays)
  * and never on full-day public holidays of the user's holiday group.
+ * Also says how many seconds an absence or a public holiday covers on such a day.
  */
 class AbsenceWorkdayHelper
 {
-    /** @var array<string, array<string, true>> "groupId-year" => full-day public holiday dates */
+    /** @var array<string, array<string, float>> "groupId-year" => public holiday dates => 1.0 or 0.5 (half) */
     private array $publicHolidayCache = [];
 
     public function __construct(
@@ -47,9 +49,45 @@ class AbsenceWorkdayHelper
 
     public function isFullDayPublicHoliday(User $user, \DateTimeInterface $date): bool
     {
+        return $this->publicHolidayPart($user, $date) === 1.0;
+    }
+
+    /**
+     * Seconds an absence covers on an applicable day: credited or taken off the target, depending on the
+     * calculation mode. The one place for this rule.
+     *
+     * A half public holiday covers its half first; sickness only fills up the hours already worked:
+     *
+     *   target 8 h | half public holiday 4 h | worked 3 h | sick 1 h |
+     */
+    public function absenceSeconds(User $user, Absence $absence, \DateTimeInterface $date, int $worked): int
+    {
+        if ($absence->getType() === AbsenceType::OTHER && $absence->getDuration() !== null) {
+            return $absence->getDuration();
+        }
+
+        $target = $this->userWorkContract->getExpectedSecondsForDate($user, $date);
+        $seconds = min($absence->isHalfDay() ? intdiv($target, 2) : $target, $target - $this->holidaySeconds($user, $date));
+
+        if (\in_array($absence->getType(), [AbsenceType::SICKNESS, AbsenceType::SICKNESS_RELATIVE], true)) {
+            return max(0, $seconds - $worked);
+        }
+
+        return $seconds;
+    }
+
+    /** Seconds of the target a public holiday of the user's group covers on this day. */
+    public function holidaySeconds(User $user, \DateTimeInterface $date): int
+    {
+        return (int) floor($this->userWorkContract->getExpectedSecondsForDate($user, $date) * $this->publicHolidayPart($user, $date));
+    }
+
+    /** 1.0 on a public holiday, 0.5 on a half one, 0.0 otherwise. */
+    private function publicHolidayPart(User $user, \DateTimeInterface $date): float
+    {
         $group = $this->userWorkContract->getPublicHolidayGroup($user);
         if ($group === null || $group->getId() === null) {
-            return false;
+            return 0.0;
         }
 
         $year = (int) $date->format('Y');
@@ -58,13 +96,13 @@ class AbsenceWorkdayHelper
             $this->publicHolidayCache[$cacheKey] = [];
             foreach ($this->publicHolidayRepository->findByGroupAndYear($group, $year) as $holiday) {
                 $day = $holiday->getDate()?->format('Y-m-d');
-                if ($day !== null && !$holiday->isHalfDay()) {
-                    $this->publicHolidayCache[$cacheKey][$day] = true;
+                if ($day !== null) {
+                    $this->publicHolidayCache[$cacheKey][$day] = max($holiday->isHalfDay() ? 0.5 : 1.0, $this->publicHolidayCache[$cacheKey][$day] ?? 0.0);
                 }
             }
         }
 
-        return isset($this->publicHolidayCache[$cacheKey][$date->format('Y-m-d')]);
+        return $this->publicHolidayCache[$cacheKey][$date->format('Y-m-d')] ?? 0.0;
     }
 
     /**

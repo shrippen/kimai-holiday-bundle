@@ -78,7 +78,8 @@ users you may access). The tiles at the top show vacation taken, vacation reques
 
 Leftover vacation moves to the next year once **System → Settings → Carry over vacation** names the first year to carry
 over from. Carried days expire at the end of the chosen month (March unless changed) and can be limited to a maximum;
-days taken or booked off by then use carried days first. They are worked out from the recorded data and the entitlement in the contract
+days taken or booked off by then use carried days first (bookings that add days by then are
+offset against those that deduct). They are worked out from the recorded data and the entitlement in the contract
 today, so a later change to either also changes them; correct a wrong year with a manual booking. A year without any
 booking, absence or timesheet carries nothing, neither does an overdrawn one. Leftover days booked by hand so far count
 in addition: balance them first.

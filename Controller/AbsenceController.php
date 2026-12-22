@@ -593,6 +593,7 @@ class AbsenceController extends AbstractController
             'holiday.error.end_before_start', 'holiday.error.range_too_long' => 'endDate',
             'holiday.error.invalid_duration' => 'duration',
             'holiday.error.comment_required' => 'comment',
+            'holiday.error.half_day_not_allowed' => 'halfDay',
             default => null,
         };
         $error = new FormError($this->translator->trans($key, [], 'flashmessages'));

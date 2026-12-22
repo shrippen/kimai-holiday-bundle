@@ -59,30 +59,6 @@ class AbsenceRepository extends ServiceEntityRepository
     }
 
     /**
-     * @param User[] $users
-     * @return Absence[]
-     */
-    public function findApprovedForUsersBetween(array $users, \DateTimeInterface $from, \DateTimeInterface $to): array
-    {
-        if ($users === []) {
-            return [];
-        }
-
-        return $this->createQueryBuilder('a')
-            ->andWhere('a.user IN (:users)')
-            ->andWhere('a.status = :status')
-            ->andWhere('a.startDate <= :to')
-            ->andWhere('a.endDate >= :from')
-            ->setParameter('users', $users)
-            ->setParameter('status', AbsenceStatus::APPROVED)
-            ->setParameter('from', $from)
-            ->setParameter('to', $to)
-            ->orderBy('a.startDate', 'ASC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
      * Approved and requested absences of the users in the date range (absence calendar).
      *
      * @param User[] $users

@@ -103,8 +103,7 @@ exports.
   (not in `AUDIT.md`).
 - Two services build queries themselves: `WorkingTimeCalculator` and
   `AbsenceTimesheetService` (not in `AUDIT.md`).
-- One setting has no effect and some functions nothing calls
-  (`AUDIT.md`, finding 5).
+- `MonthLockService::getLocksMap()` has no caller (`AUDIT.md`, finding 5).
 - The plugin's own month lock (table, service, two addresses) has no page; Kimai's
   approval lock is the one in use (`AUDIT.md`, finding 6).
 - Creating and changing an absence repeat the same steps (`AUDIT.md`, finding 7).

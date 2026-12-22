@@ -78,6 +78,8 @@ users you may access). The tiles at the top show vacation taken, vacation reques
 
 - **Create** opens the absence form in a modal. Vacation, time off in lieu and "other" absences start as *Requested*;
   sickness is approved immediately.
+- Without the system setting **Allow half days for holidays** (on by default), new or changed vacation cannot be a half day;
+  stored half days and other absence types are not affected.
 - Click a row (or **… → Edit**) to change an absence. Saving an approved absence that needs approval sets it back to
   *Requested*.
 - Approvers select requested absences with the checkboxes and use **Approve** / **Reject** below the table, or the row menu.

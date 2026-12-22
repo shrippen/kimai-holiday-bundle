@@ -62,6 +62,10 @@
         <source>holiday.error.invalid_duration</source>
         <target>Die Dauer muss zwischen 0 und 24 Stunden liegen.</target>
       </trans-unit>
+      <trans-unit id="h020" resname="holiday.error.half_day_not_allowed">
+        <source>holiday.error.half_day_not_allowed</source>
+        <target>Halbe Urlaubstage sind nicht erlaubt.</target>
+      </trans-unit>
       <trans-unit id="h015" resname="holiday.error.overlap">
         <source>holiday.error.overlap</source>
         <target>Diese Abwesenheit überschneidet sich mit einer bestehenden Abwesenheit.</target>

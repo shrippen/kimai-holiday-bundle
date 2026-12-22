@@ -20,7 +20,7 @@ use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 /**
  * Who may do what on the absence page, with the role permissions of HolidayExtension: per role on own
  * absences, on those of a user in the led team ("member"), of a user in no team ("teamless") and of a
- * user in another team ("stranger"). Plus one absence from request to rejection.
+ * user in another team ("stranger"). Plus the absence calendar and one absence from request to rejection.
  */
 final class RolePermissionsTest extends DatabaseTestCase
 {
@@ -28,13 +28,15 @@ final class RolePermissionsTest extends DatabaseTestCase
     private const FIREWALL = 'secured_area';
     private const BASE = '/en/holiday/absence';
     private const YEAR = 2030;
+    private const CALENDAR = '/en/holiday/absence-calendar/' . self::YEAR;
     private const ENTITLEMENT = 30;
 
-    private const EVERYTHING = ['view', 'create', 'edit', 'approve', 'reject', 'delete', 'undo'];
+    /** "link" and "renew": the dialog with the personal calendar link and its button */
+    private const EVERYTHING = ['view', 'export', 'link', 'renew', 'create', 'edit', 'approve', 'reject', 'delete', 'undo'];
     /** Employees and team leads on their own absences: no approve_own_absence */
-    private const OWN = ['view', 'create', 'edit', 'delete'];
+    private const OWN = ['view', 'export', 'link', 'renew', 'create', 'edit', 'delete'];
     /** Team leads on others: view_other_absence and approve_other_absence, no edit_other or delete_other */
-    private const DECIDE = ['view', 'approve', 'reject', 'undo'];
+    private const DECIDE = ['view', 'export', 'approve', 'reject', 'undo'];
 
     /** A Monday of YEAR for the absence each action works on, so that none overlap */
     private const DAYS = [
@@ -85,14 +87,18 @@ final class RolePermissionsTest extends DatabaseTestCase
         $foreign = $this->decide('approve', $ids['undo'], $this->actionToken($ids['undo']));
         self::assertSame(Response::HTTP_OK, $foreign->getStatusCode(), (string) $foreign->getContent());
 
-        // Valid CSRF tokens from own dialogs, so that a refusal can only come from the permissions
+        // Valid CSRF tokens from own dialogs, so that a refusal comes from the permissions (undo: see expected())
         $this->login($actor);
         $token = $this->actionToken($tokenId);
         $formToken = $this->formToken(self::BASE . '/create');
+        $linkToken = $this->token(self::BASE . '/ics', '_token');
         $param = '?user=' . $user->getId();
 
         $actual = [];
         $actual['view'] = [$this->send(self::BASE . '/' . self::YEAR . $param)->getStatusCode()];
+        $actual['export'] = [$this->send(self::BASE . '/' . self::YEAR . '/export' . $param)->getStatusCode()];
+        $actual['link'] = [$this->send(self::BASE . '/ics' . $param)->getStatusCode()];
+        $actual['renew'] = [$this->send(self::BASE . '/ics/regenerate' . $param, ['_token' => $linkToken])->getStatusCode()];
 
         $status = $this->send(self::BASE . '/create' . $param, $this->form('create', $formToken))->getStatusCode();
         $actual['create'] = [$status, $this->findByDay($user, 'create')?->getStatus()->value];
@@ -118,6 +124,41 @@ final class RolePermissionsTest extends DatabaseTestCase
         $actual['undo'] = [$status, $this->load($undo['ids'][0])?->getStatus()->value];
 
         self::assertSame($this->expected($allowed), $actual);
+    }
+
+    /** @return iterable<string, array{string, list<string>, int}> role, people in the calendar, status for another team */
+    public static function calendars(): iterable
+    {
+        yield User::ROLE_USER => [User::ROLE_USER, [], Response::HTTP_OK];
+        yield User::ROLE_TEAMLEAD => [User::ROLE_TEAMLEAD, ['member', 'teamless'], Response::HTTP_FORBIDDEN];
+        yield User::ROLE_ADMIN => [User::ROLE_ADMIN, ['member', 'teamless', 'stranger'], Response::HTTP_OK];
+        yield User::ROLE_SUPER_ADMIN => [User::ROLE_SUPER_ADMIN, ['member', 'teamless', 'stranger'], Response::HTTP_OK];
+    }
+
+    /**
+     * @dataProvider calendars
+     * @param list<string> $visible
+     */
+    public function testCalendar(string $role, array $visible, int $otherTeam): void
+    {
+        $people = $this->createPeople($role);
+        $teamId = $this->entityManager->getRepository(Team::class)->findOneBy(['name' => 'role_other_team'])?->getId();
+        $this->login($people['self']);
+
+        self::assertSame($visible, $this->calendarNames());
+
+        // Employees see only themselves, whatever team they ask for
+        $response = $this->send(self::CALENDAR . '?team=' . $teamId);
+        self::assertSame($otherTeam, $response->getStatusCode());
+        self::assertSame(\in_array('stranger', $visible, true), str_contains((string) $response->getContent(), 'role_stranger'));
+    }
+
+    /** @return list<string> whom of the others the absence calendar lists */
+    private function calendarNames(): array
+    {
+        $page = (string) $this->send(self::CALENDAR)->getContent();
+
+        return array_values(array_filter(['member', 'teamless', 'stranger'], static fn (string $name): bool => str_contains($page, 'role_' . $name)));
     }
 
     public function testRequestApproveEditReject(): void
@@ -180,12 +221,15 @@ final class RolePermissionsTest extends DatabaseTestCase
 
         return [
             'view' => [$may('view') ? Response::HTTP_OK : Response::HTTP_FORBIDDEN],
+            'export' => [$may('export') ? Response::HTTP_OK : Response::HTTP_FORBIDDEN],
+            'link' => [$may('link') ? Response::HTTP_OK : Response::HTTP_FORBIDDEN],
+            'renew' => [$may('renew') ? Response::HTTP_OK : Response::HTTP_FORBIDDEN],
             'create' => $result('create', Response::HTTP_CREATED, $requested, null),
             'edit' => $result('edit', Response::HTTP_OK, 'edited', 'seeded'),
             'approve' => $result('approve', Response::HTTP_OK, AbsenceStatus::APPROVED->value, $requested),
             'reject' => $result('reject', Response::HTTP_OK, AbsenceStatus::REJECTED->value, $requested),
             'delete' => $result('delete', Response::HTTP_OK, true, false),
-            // A foreign decision is not in the own session: "expired"
+            // A foreign decision is not in the own session: "expired", before the permission is asked
             'undo' => $may('undo') ? [Response::HTTP_OK, $requested] : [Response::HTTP_CONFLICT, AbsenceStatus::APPROVED->value],
         ];
     }

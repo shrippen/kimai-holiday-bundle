@@ -10,16 +10,18 @@ Open-source Kimai plugin for working hours, overtime, absences, and public holid
 
 | Role | Own | Member of a led team, or user in no team | User of another team |
 |---|---|---|---|
-| `ROLE_USER` | view, create, edit, delete | – | – |
-| `ROLE_TEAMLEAD` | view, create, edit, delete | view, approve, reject, undo | – |
+| `ROLE_USER` | view, create, edit, delete, calendar link | – | – |
+| `ROLE_TEAMLEAD` | view, create, edit, delete, calendar link | view, approve, reject, undo | – |
 | `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` | all | all | all |
 
-*all*: view, create, edit, approve, reject, delete, undo. Also tested: request → approve → edit (back to *Requested*) →
+*view* includes the CSV export and the absence calendar. *all*: view, create, edit, approve, reject, delete, undo,
+calendar link (show and renew the personal ICS link). Also tested: request → approve → edit (back to *Requested*) →
 reject, with the vacation balance. The API has its own tests (`dev/tests/ApiPermissionsTest.php`, without
-`ROLE_SUPER_ADMIN`); unlike the pages, it lets whoever may edit an absence set it back to *Requested*.
+`ROLE_SUPER_ADMIN`); unlike the pages, it sets an absence back to *Requested* without an edit, also a type that needs no
+approval.
 
-**Not tested:** custom role permissions on the pages, other Kimai versions, the buttons in a real browser, and rights
-outside absences (working times, contracts, bookings, public holidays).
+**Not tested:** custom role permissions on the pages, undo after losing the right to approve, other Kimai
+versions, the buttons in a real browser, and rights outside absences (working times, contracts, bookings, public holidays).
 
 | | |
 |---|---|

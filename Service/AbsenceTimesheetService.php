@@ -13,6 +13,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use KimaiPlugin\HolidayBundle\Enum\CalculationMode;
+use KimaiPlugin\HolidayBundle\Repository\WorkedTimeRepository;
 
 /**
  * Optionally creates compensatory timesheet entries for approved absences.
@@ -29,11 +30,11 @@ class AbsenceTimesheetService
 
     public function __construct(
         private readonly HolidayConfiguration $configuration,
-        private readonly UserWorkContract $userWorkContract,
         private readonly ProjectRepository $projectRepository,
         private readonly ActivityRepository $activityRepository,
         private readonly EntityManagerInterface $entityManager,
         private readonly AbsenceWorkdayHelper $workdayHelper,
+        private readonly WorkedTimeRepository $workedTimeRepository,
     ) {
     }
 
@@ -72,23 +73,15 @@ class AbsenceTimesheetService
             return;
         }
 
+        $worked = $this->workedTimeRepository->findSecondsByDay($user, $cursor, $end);
+
         while ($cursor <= $end) {
             if (isset($keptDays[$cursor->format('Y-m-d')]) || !$this->workdayHelper->isAbsenceApplicableDay($user, $cursor)) {
                 $cursor = $cursor->modify('+1 day');
                 continue;
             }
 
-            $expected = $this->userWorkContract->getExpectedSecondsForDate($user, $cursor);
-            if ($expected <= 0) {
-                $cursor = $cursor->modify('+1 day');
-                continue;
-            }
-
-            $duration = $absence->isHalfDay() ? (int) floor($expected / 2) : $expected;
-            if ($absence->getType() === AbsenceType::OTHER && $absence->getDuration() !== null) {
-                $duration = $absence->getDuration();
-            }
-
+            $duration = $this->workdayHelper->absenceSeconds($user, $absence, $cursor, $worked[$cursor->format('Y-m-d')] ?? 0);
             if ($duration <= 0) {
                 $cursor = $cursor->modify('+1 day');
                 continue;

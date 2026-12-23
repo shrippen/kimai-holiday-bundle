@@ -53,10 +53,11 @@ class ManualBookingRepository extends ServiceEntityRepository
         return (int) $result;
     }
 
-    public function sumHolidayDaysInYear(User $user, int $year): float
+    /** Of the whole year, or of its days up to $until. */
+    public function sumHolidayDaysInYear(User $user, int $year, ?\DateTimeImmutable $until = null): float
     {
         $start = new \DateTimeImmutable(sprintf('%d-01-01', $year));
-        $end = new \DateTimeImmutable(sprintf('%d-12-31', $year));
+        $end = $until ?? new \DateTimeImmutable(sprintf('%d-12-31', $year));
 
         $result = $this->createQueryBuilder('b')
             ->select('COALESCE(SUM(b.amountDays), 0)')

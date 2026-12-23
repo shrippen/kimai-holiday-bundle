@@ -69,7 +69,6 @@ und UI-Inventar. Kit-Version siehe `Resources/views/_kit/VERSION`.
 
 ## Monats-PDF (`/holiday/working-times/{year}/{month}/pdf`)
 - [x] Im Core-Arbeitszeiten-Bildschirm erreichbar (Aktion „Monats-PDF“ mit Monatsauswahl über `contract_links`)
-- [x] PDF-Inhalt selbst bleibt (Leitfaden gilt nicht für PDFs)
 
 ## Core-Overrides
 - [x] `user/contract.html.twig` entfernen: Kimai 2.67 rendert Zusatzfelder bereits über `form_rest()`
@@ -86,5 +85,5 @@ und UI-Inventar. Kit-Version siehe `Resources/views/_kit/VERSION`.
 
 ## Offen / bewusst nicht umgesetzt
 - [ ] Radio-Buttons „Art“ zeigen im horizontalen Kimai-Formular an jeder Option ein Pflicht-Sternchen – Kimai-Theme-Verhalten, nicht plugin-spezifisch
-- [ ] Monats-PDF selbst (HTML-Ausgabe mit festen Formaten/Texten) – Leitfaden gilt nicht für PDFs
+- [x] Monats-PDF selbst: echte PDF-Datei in Sprache und Formaten des Nutzers
 - [ ] Monatsansicht der Abwesenheitsliste – Urlaubskonto und Export sind jahresbezogen, Monat brächte keinen Mehrwert

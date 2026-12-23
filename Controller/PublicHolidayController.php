@@ -92,6 +92,24 @@ class PublicHolidayController extends AbstractController
         return $this->renderModalForm($form, 'holiday.public_holiday.create_group', $this->generateUrl('holiday_public_holidays'));
     }
 
+    #[Route(path: '/group/{id}/edit', name: 'holiday_public_holiday_group_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function editGroup(Request $request, PublicHolidayGroup $group): Response
+    {
+        // The year is only carried along so the page stays on it
+        $parameters = ['year' => $this->validYear($request), 'group' => $group->getId()];
+        $action = $this->generateUrl('holiday_public_holiday_group_edit', ['id' => $group->getId(), 'year' => $parameters['year']]);
+        $form = $this->createModalForm(PublicHolidayGroupType::class, $group, $action);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->groupRepository->save($group);
+
+            return $this->formSuccess($request, 'holiday_public_holidays', $parameters, false);
+        }
+
+        return $this->renderModalForm($form, 'holiday.public_holiday.edit_group', $this->generateUrl('holiday_public_holidays', $parameters));
+    }
+
     #[Route(path: '/group/{id}/holiday/create', name: 'holiday_public_holiday_create', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
     public function createHoliday(Request $request, PublicHolidayGroup $group): Response
     {
@@ -166,6 +184,29 @@ class PublicHolidayController extends AbstractController
         }
 
         return $this->actionResult($request, $this->translator->trans('holiday.sync_success', ['%count%' => $count]), null, 'holiday_public_holidays', $parameters);
+    }
+
+    #[Route(path: '/holiday/{id}/edit', name: 'holiday_public_holiday_edit', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]
+    public function editHoliday(Request $request, PublicHoliday $holiday): Response
+    {
+        $groupId = $holiday->getHolidayGroup()?->getId();
+        // Read before the form changes the date: "back" leads to the year the user came from
+        $back = $this->generateUrl('holiday_public_holidays', ['year' => (int) $holiday->getDate()?->format('Y'), 'group' => $groupId]);
+
+        $form = $this->createModalForm(PublicHolidayType::class, $holiday, $this->generateUrl('holiday_public_holiday_edit', ['id' => $holiday->getId()]));
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $this->holidayRepository->save($holiday);
+
+            // Not the current URL: the new date may belong to another year
+            return $this->formSuccess($request, 'holiday_public_holidays', [
+                'year' => (int) $holiday->getDate()?->format('Y'),
+                'group' => $groupId,
+            ], false);
+        }
+
+        return $this->renderModalForm($form, 'holiday.public_holiday.edit', $back, $holiday->getHolidayGroup()?->getName());
     }
 
     #[Route(path: '/holiday/{id}/delete', name: 'holiday_public_holiday_delete', methods: ['GET', 'POST'], requirements: ['id' => '\d+'])]

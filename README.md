@@ -4,7 +4,23 @@ Open-source Kimai plugin for working hours, overtime, absences, and public holid
 
 **Requires [Kimai](https://www.kimai.org/) ≥ 2.64.** Do **not** install alongside `WorkContractBundle`; remove the commercial plugin first. Permission names and UX intentionally overlap so existing docs and habits transfer.
 
-> **Status / caveat:** This plugin was entirely vibe-coded. Not all functionality is tested end-to-end — treat it as early / experimental. In particular, **permissions around the absence approval workflow** (own vs other users, team lead vs admin, approve / reject / edit / delete) have not been fully verified. Test roles carefully before using this in production.
+> **Status:** vibe-coded and early. Tested in Kimai 2.67 only, with the default role permissions.
+
+**Tested rights on absences** (`dev/tests/RolePermissionsTest.php`, through the web pages):
+
+| Role | Own | Member of a led team, or user in no team | User of another team |
+|---|---|---|---|
+| `ROLE_USER` | view, create, edit, delete, calendar link | – | – |
+| `ROLE_TEAMLEAD` | view, create, edit, delete, calendar link | view, approve, reject, undo | – |
+| `ROLE_ADMIN`, `ROLE_SUPER_ADMIN` | all | all | all |
+
+*view* includes the CSV export and the absence calendar. *all*: view, create, edit, approve, reject, delete, undo,
+calendar link (show and renew the personal ICS link). Also tested: request → approve → edit (back to *Requested*) →
+reject, with the vacation balance. The API has its own tests (`dev/tests/ApiPermissionsTest.php`, without
+`ROLE_SUPER_ADMIN`); unlike the pages, it can ask for approval again without an edit.
+
+**Not tested:** custom role permissions on the pages, undo after losing the right to approve, other Kimai
+versions, the buttons in a real browser, and rights outside absences (working times, contracts, bookings, public holidays).
 
 | | |
 |---|---|
@@ -17,14 +33,14 @@ Open-source Kimai plugin for working hours, overtime, absences, and public holid
 - Extends **Profil → Arbeitsvertrag** with vacation days, public-holiday group, and contract start/end
 - Extends **Arbeitsvertrag / Arbeitszeiten** (adds **Abwesenheit** — no duplicate sidebar section)
 - Absences and public holidays in the core Arbeitszeiten year view (including known future days)
-- Absences: vacation (half-day), sickness (+ relative), time off in lieu (Freizeitausgleich), other — approval workflow with bulk approve/reject and undo, email notifications
+- Absences: vacation (half-day), sickness (+ relative), time off in lieu (Freizeitausgleich), other — approval workflow with bulk approve/reject and undo, email notifications in each recipient's language, with a link to the absence page; requests also go to the supervisor or, without one, to the leads of the person's teams who may approve them
 - Edit absences (resets approval when the type requires it)
-- Vacation balance (taken, requested, sick days, remaining) on the absence page
+- Vacation balance (taken, requested, sick days, remaining) on the absence page, with leftover days of the previous year if you want
 - Per-user ICS calendar feed (public holidays + approved absences) for Outlook / Google / Apple
-- Public holiday groups, manual entry, ICS import (curated calendars + custom ICS URL) and sync
+- Public holiday groups, manual entry and editing, ICS import (curated calendars + custom ICS URL) and sync
 - Absences & public holidays on the Kimai calendar
 - Absence calendar team report (year or month, requested vs. approved) + CSV export
-- System settings: calculation modes (compensate vs reduce), comment required, workday timesheet restriction, auto absence timesheets
+- System settings: calculation modes (compensate vs reduce), comment required, workday timesheet restriction, auto absence timesheets, update check
 - REST API under `/api/holiday/...`
 
 ## Installation
@@ -64,6 +80,8 @@ Public-holiday **Import** fetches an ICS calendar over HTTPS (Germany: [ics.tool
 bin/console kimai:bundle:holiday:sync-ics
 ```
 
+A calendar that fails does not stop the others; the command names the failed groups and exits with code 1.
+
 Schedule that on the **host** if you want automatic updates (the official image has no cron).
 
 3. Assign permissions under **System → Roles** (section *Working Hours & Holidays*).
@@ -76,15 +94,24 @@ Schedule that on the **host** if you want automatic updates (the official image 
 users you may access). The tiles at the top show vacation taken, vacation requested, sick days and the remaining vacation
 (entitlement from **Profile → Employment contract**).
 
+Leftover vacation moves to the next year once **System → Settings → Carry over vacation** names the first year to carry
+over from. Carried days expire at the end of the chosen month (March unless changed) and can be limited to a maximum;
+days taken or booked off by then use carried days first (bookings that add days by then are offset against those that
+deduct). They are worked out from the recorded data and the entitlement in the contract today, so a later change to either also
+changes them; correct a wrong year with a manual booking. A year without any booking, absence or timesheet carries nothing, neither does an overdrawn one. Leftover days booked by hand so far count
+in addition: balance them first.
+
 - **Create** opens the absence form in a modal. Vacation, time off in lieu and "other" absences start as *Requested*;
   sickness is approved immediately.
+- Without the system setting **Allow half days for holidays** (on by default), new or changed vacation cannot be a half day;
+  stored half days stay valid but can only be edited as full days. Other absence types are not affected.
 - Click a row (or **… → Edit**) to change an absence. Saving an approved absence that needs approval sets it back to
   *Requested*.
 - Approvers select requested absences with the checkboxes and use **Approve** / **Reject** below the table, or the row menu.
   Both run immediately; the notice offers **Undo**, which sets the absences back to *Requested*. Undo works for
   15 minutes, only for the approver who acted, in the same browser session, and only for absences nobody changed since.
 - **… → Delete** asks for confirmation. Timesheets created for the absence are removed, exported ones are kept.
-- **Export** downloads the year as CSV.
+- **Export** downloads the year as CSV (UTF-8), in your language. Columns: user, type, status, start, end (YYYY-MM-DD), days counted in that year, half day, duration in hours, comment. Numbers have the decimal sign of your language.
 
 ### Personal calendar (ICS)
 
@@ -101,12 +128,37 @@ requested absences as faded icons; today is framed. Filter by team with the team
 
 **Administration → Public holidays** manages public holiday groups. Select a group on the left, then add single holidays,
 import a calendar (curated ICS feeds or a custom HTTPS URL) or sync a subscribed group. The number of imported holidays
-is shown after the import.
+is shown after the import. Holidays (date, name, half day) and groups can be edited from their row menu. Sync and import
+keep an edited name or half day, but add an imported holiday again on its original date if you moved it.
 
 ### Manual bookings
 
 **Employment contract → Working times**, absence menu (umbrella icon) next to the user picker → **Manual booking**, adds working time or vacation days to a user's balance. Bookings
 cannot be edited; book the opposite amount to correct a mistake. The same menu opens the month PDFs.
+
+A month PDF lists target hours, hours worked and difference of the month and of each day, with the public holiday or
+kind of absence of a day. It is in the language of the page; dates and durations follow your Kimai format.
+
+### Month lock
+
+**Employment contract → Working times**, row menu (**…**) of a month → **Lock absences and bookings** / **Unlock absences and bookings**.
+Absences of a locked month cannot be created, changed, approved, rejected or deleted, by anyone, and
+manual bookings cannot be added there: book corrections in an open month. Timesheets stay editable. Locking a month
+also locks the earlier months of that year; unlocking also unlocks the later ones. Locked months show an umbrella
+with a lock next to their name.
+
+This is not Kimai's month approval (lock icon in the first column), which freezes target and actual hours and blocks
+absences up to the approved date. The plugin lock neither sets nor removes it.
+
+## Update notice
+
+If there is a newer release, the absence page shows a notice with a link to the release page.
+
+- Fetched: `https://shrippen.github.io/versions.json`, without parameters, at most once a day; without a
+  connection, again on the next visit of the page.
+- Only in the browser of users with the `plugins` permission.
+- Nothing is downloaded or installed.
+- Switch it off: **System → Settings → Working Hours & Holidays → Check for updates**.
 
 ## User interface
 
@@ -125,11 +177,12 @@ Translation keys of this plugin all start with `holiday.`.
 | `hours_own_profile` / `hours_other_profile` | Working times screen |
 | `contract_other_profile` | Edit other users’ contracts |
 | `view_booking_contract` / `create_booking_contract` | PDF / manual bookings |
-| `approve_times_contract` / `unlock_times_contract` | Month lock / unlock |
+| `approve_times_contract` / `unlock_times_contract` | Lock / unlock a month for absences and manual bookings |
 | `workdays_override_timesheet` | Bypass workday timesheet restriction |
 | `absence`, `edit_*_absence`, `delete_*_absence` | Absence UI |
 | `view_team_absence` / `view_other_absence` | Team / other users in reports |
-| `approve_*_absence` / `approval_other_absence` | Approval workflow |
+| `approve_*_absence` | Approval workflow |
+| `approval_other_absence` | No effect; kept because the commercial plugin has the same name |
 | `edit_public_holidays` | Admin public holidays |
 
 ### Scope of the `*_other_*` permissions
@@ -147,17 +200,23 @@ The personal **ICS calendar link** is a secret of its owner: it is created when 
 ## API (examples)
 
 - `GET /api/holiday/absences?year=2026`
-- `POST /api/holiday/absences` — JSON: `type`, `startDate`, `endDate`, `halfDay`, `comment`
+- `POST /api/holiday/absences` — JSON: `type`, `startDate` (default: today), `endDate` (default: `startDate`), `halfDay`, `duration` (seconds), `comment`
+- `PATCH /api/holiday/absences/{id}` — only the sent fields of `POST` change, the owner stays; `null` clears `duration` or `comment`
+- `DELETE /api/holiday/absences/{id}` — **204**
 - `POST /api/holiday/absences/{id}/approve|reject|request`
 - `GET /api/holiday/absences/types`
 - `GET /api/holiday/public-holidays?year=2026`
 - `GET /api/holiday/public-holidays/calendar`
 
-Dates must use `YYYY-MM-DD`. Invalid input (unknown type, bad date, end before start, more than one year, `duration` outside 0–86400 seconds, overlap with an existing absence) and approve/reject of an absence that is not `requested` return **400** with a `message`.
+Every request on absences needs the same permissions as the matching page, e.g. `absence` to list, create, approve and reject, and `edit_other_absence` to create for another user (`user` in the JSON). `request` asks for approval again, also for an approved or rejected absence; sickness needs none and is refused with **400**.
+
+`PATCH` and `DELETE` follow the rules of the edit and delete pages: same permissions, no change in locked months, and an edited absence has to be approved again (types without approval stay approved).
+
+Dates must use `YYYY-MM-DD`. Invalid input (no known field in `PATCH`, unknown type, bad date, `halfDay` not a boolean, end before start, more than one year, `duration` outside 0–86400 seconds, overlap with an existing absence) and approve/reject of an absence that is not `requested` return **400** with a `message`.
 
 ## Absence timesheets
 
-With an absence project/activity configured (system settings) and calculation mode *compensate*, approving an absence creates one timesheet per workday. These entries are tagged with the timesheet meta field `holiday_absence_id`, are **not billable**, and replace the absence credit in the working-time balance (no double counting). They are removed when the absence is rejected, re-requested, edited or deleted — except entries that were already **exported**, which are kept. Absence days skip weekends, non-working days and full-day public holidays.
+With an absence project/activity configured (system settings) and calculation mode *compensate*, approving an absence creates one timesheet per workday. For sickness it covers only the hours missing after the time booked so far, and there is none if the day is already full; it does not follow later changes to that day's bookings, so edit and save the absence after such a change (and approve it again where it needs approval). These entries are tagged with the timesheet meta field `holiday_absence_id`, are **not billable**, and replace the absence credit in the working-time balance (no double counting). They are removed when the absence is rejected, re-requested, edited or deleted — except entries that were already **exported**, which are kept. Absence days skip weekends, non-working days and full-day public holidays.
 
 ## Compatibility
 

@@ -6,6 +6,7 @@ use App\Entity\User;
 use App\Repository\WorkingTimeRepository;
 use KimaiPlugin\HolidayBundle\Entity\Absence;
 use KimaiPlugin\HolidayBundle\Enum\AbsenceStatus;
+use KimaiPlugin\HolidayBundle\Enum\AbsenceType;
 use KimaiPlugin\HolidayBundle\Repository\AbsenceRepository;
 use KimaiPlugin\HolidayBundle\Repository\MonthLockRepository;
 
@@ -27,7 +28,7 @@ class AbsenceApprovalService
     }
 
     /**
-     * Validates dates, duration and overlaps. Throws \InvalidArgumentException with a
+     * Validates dates, duration, half days and overlaps. Throws \InvalidArgumentException with a
      * translation key (flashmessages domain).
      */
     public function validate(Absence $absence): void
@@ -51,6 +52,11 @@ class AbsenceApprovalService
         $duration = $absence->getDuration();
         if ($duration !== null && ($duration < 0 || $duration > self::MAX_DURATION)) {
             throw new \InvalidArgumentException('holiday.error.invalid_duration');
+        }
+
+        // The system setting covers vacation only: a half sick day stays possible.
+        if ($absence->getType() === AbsenceType::VACATION && $absence->isHalfDay() && !$this->configuration->allowHalfDayVacation()) {
+            throw new \InvalidArgumentException('holiday.error.half_day_not_allowed');
         }
 
         if ($this->absenceRepository->findOverlapping($absence->getUser(), $startDay, $endDay, $absence->getId()) !== []) {

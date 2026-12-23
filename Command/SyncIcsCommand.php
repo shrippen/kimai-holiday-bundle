@@ -8,6 +8,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 #[AsCommand(
     name: 'kimai:bundle:holiday:sync-ics',
@@ -15,8 +16,10 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 )]
 class SyncIcsCommand extends Command
 {
-    public function __construct(private readonly HolidayImporter $importer)
-    {
+    public function __construct(
+        private readonly HolidayImporter $importer,
+        private readonly TranslatorInterface $translator,
+    ) {
         parent::__construct();
     }
 
@@ -32,11 +35,24 @@ class SyncIcsCommand extends Command
             return Command::FAILURE;
         }
 
-        $io->success(sprintf(
+        // The exception messages are translation keys, e.g. holiday.error.ics_fetch_failed.
+        foreach ($result['errors'] as $failed) {
+            $io->error(sprintf('%s: %s', $failed['group'], $this->translator->trans($failed['error'], [], 'flashmessages', 'en')));
+        }
+
+        $summary = sprintf(
             'Synced %d holiday group(s), added %d new holiday(s).',
             $result['groups'],
             $result['holidays']
-        ));
+        );
+
+        if ($result['errors'] !== []) {
+            $io->warning($summary);
+
+            return Command::FAILURE;
+        }
+
+        $io->success($summary);
 
         return Command::SUCCESS;
     }

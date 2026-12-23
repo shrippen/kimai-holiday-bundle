@@ -83,22 +83,4 @@ trait HolidayUiTrait
 
         return str_starts_with($message, 'holiday.error.') ? $message : null;
     }
-
-    private function flashThrowable(\Throwable $e): void
-    {
-        $key = $this->errorKey($e);
-        if ($key !== null) {
-            $this->flashError($key);
-
-            return;
-        }
-
-        if ($e instanceof \Exception) {
-            $this->flashUpdateException($e);
-
-            return;
-        }
-
-        throw $e;
-    }
 }

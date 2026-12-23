@@ -9,6 +9,12 @@ apply to Kimai pages. The shrippen look comes from [Knust](https://github.com/sh
 which styles Tabler, Kimai's classes and the kit's `kpu-*` markers; missing elements go to the kit or Knust first
 (see `RULES.md`, GUI rule).
 
+Deliberate deviations:
+
+- The absence list has a year view only: vacation account and export are per year.
+- `contract/status.html.twig` overrides Kimai: no event shows future days with an absence or holiday.
+- The absence type radios show a required star on every option: Kimai theme behaviour.
+
 ## Landing page
 
 The landing page (`docs/index.html`) and other web-facing assets outside Kimai are generated from

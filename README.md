@@ -36,6 +36,7 @@ versions, the buttons in a real browser, and rights outside absences (working ti
 - Absences: vacation (half-day), sickness (+ relative), time off in lieu (Freizeitausgleich), other — approval workflow with bulk approve/reject and undo, email notifications in each recipient's language, with a link to the absence page; requests also go to the supervisor or, without one, to the leads of the person's teams who may approve them
 - Edit absences (resets approval when the type requires it)
 - Vacation balance (taken, requested, sick days, remaining) on the absence page, with leftover days of the previous year if you want
+- Manual bookings, month PDF and month lock on the working-times page
 - Per-user ICS calendar feed (public holidays + approved absences) for Outlook / Google / Apple
 - Public holiday groups, manual entry and editing, ICS import (curated calendars + custom ICS URL) and sync
 - Absences & public holidays on the Kimai calendar
@@ -66,12 +67,12 @@ bin/console kimai:bundle:holiday:install
 
 ### Docker
 
-Kimai’s app root in the official image is `/opt/kimai/`. Use the full console path:
+Kimai’s app root in the official image is `/opt/kimai/`. Use the full console path, as `www-data` (cache files written as root cause errors 500):
 
 ```bash
 # Example: plugin mounted at /opt/kimai/var/plugins/HolidayBundle
-docker exec -it CONTAINER /opt/kimai/bin/console kimai:reload -n
-docker exec -it CONTAINER /opt/kimai/bin/console kimai:bundle:holiday:install
+docker exec -it -u www-data CONTAINER /opt/kimai/bin/console kimai:reload -n
+docker exec -it -u www-data CONTAINER /opt/kimai/bin/console kimai:bundle:holiday:install
 ```
 
 Public-holiday **Import** fetches an ICS calendar over HTTPS (Germany: [ics.tools](https://ics.tools/); other countries: Google holiday calendars or a custom URL). Stored feeds can be refreshed with:
@@ -222,6 +223,16 @@ With an absence project/activity configured (system settings) and calculation mo
 
 - Declared Kimai version: **≥ 2.64** (`extra.kimai.require: 26400`)
 - Incompatible with the paid WorkContractBundle (same feature area and permissions)
+
+## Development
+
+Structure: [ARCHITECTURE.md](ARCHITECTURE.md). Checks as in CI:
+
+- `python3 tools/structure-check.py`
+- `php dev/check-translations.php`
+- `dev/ci.sh <kimai-dir> <zip>`: installs the release zip into Kimai and runs pages, API, ICS feed and `dev/tests` (needs `DATABASE_URL`)
+
+Report vulnerabilities as described in [SECURITY.md](SECURITY.md).
 
 ## Contributing
 

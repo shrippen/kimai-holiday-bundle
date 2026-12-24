@@ -228,7 +228,7 @@ With an absence project/activity configured (system settings) and calculation mo
 
 Structure: [ARCHITECTURE.md](ARCHITECTURE.md). Checks as in CI:
 
-- `python3 tools/structure-check.py`
+- `pipx run tools/structure-check.py`
 - `php dev/check-translations.php`
 - `dev/ci.sh <kimai-dir> <zip>`: installs the release zip into Kimai and runs pages, API, ICS feed and `dev/tests` (needs `DATABASE_URL`)
 
